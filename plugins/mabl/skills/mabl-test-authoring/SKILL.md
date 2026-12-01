@@ -23,8 +23,8 @@ Create mabl browser or API tests: optionally plan, then generate, then validate.
 ```bash
 # Check the mabl CLI is installed and recent enough; install/upgrade if not
 MIN_MABL_CLI_VERSION=2.124.30
-command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.153.1
-[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.153.1
+command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.154.2
+[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.154.2
 # mabl agent session|message|assistant need a CLI release that includes them
 mabl agent --help 2>&1 | grep -qE '^ +mabl agent session ' \
   || echo "This mabl CLI has no 'mabl agent session'. Upgrade to mabl CLI <SESSION_COMMANDS_VERSION> or newer."
@@ -310,7 +310,7 @@ version check can pass on a build that predates them:
 # Match --step as a whole word: a plain substring search also matches the
 # older --step-run-id flag, so it would pass on a CLI that can't do this.
 mabl agent debug artifact --help 2>&1 | grep -qE '(^|[[:space:]])--step([[:space:]]|$)' \
-  || echo "This mabl CLI cannot validate an authored test — 'mabl agent debug artifact --step' is missing. Upgrade: npm install -g @mablhq/mabl-cli@2.153.1"
+  || echo "This mabl CLI cannot validate an authored test — 'mabl agent debug artifact --step' is missing. Upgrade: npm install -g @mablhq/mabl-cli@2.154.2"
 ```
 
 If that prints the warning, stop here and report the test **unverified**, naming
