@@ -5,6 +5,13 @@ All notable changes to the `mabl` plugin are documented here. Format follows
 the `version` field in `plugin.json` (kept in sync across all manifests — see
 `CLAUDE.md`).
 
+## [1.15.3] - 2026-12-01
+### Changed
+- When the chosen workspace has no applications or environments, `mabl-init` offers to create
+  them: it asks for an app name, an environment name and the URL, repeats them back, and on a
+  yes creates them and carries on with setup. When apps and environments exist but none has a
+  URL, it offers to add one. Before, it stopped and sent you to mabl to set them up.
+
 ## [1.15.2] - 2026-11-30
 ### Changed
 - Pinned `chrome-devtools-mcp` moves from `1.13.0` to `1.14.0`.
