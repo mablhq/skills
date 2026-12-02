@@ -12,7 +12,7 @@ description: |
   Run this once per project, before authoring or running tests. For creating a
   single test use mabl-test-authoring; for a whole suite use
   mabl-test-coverage-design.
-allowed-tools: Bash, Read, Write, Edit, mcp__mabl__get_current_user, mcp__plugin_mabl_mabl__get_current_user, mcp__mabl__list_mabl_workspaces, mcp__plugin_mabl_mabl__list_mabl_workspaces, mcp__mabl__list_mabl_applications, mcp__plugin_mabl_mabl__list_mabl_applications, mcp__mabl__list_mabl_environments, mcp__plugin_mabl_mabl__list_mabl_environments, mcp__mabl__list_mabl_credentials, mcp__plugin_mabl_mabl__list_mabl_credentials, mcp__mabl__list_mabl_test_run_summaries, mcp__plugin_mabl_mabl__list_mabl_test_run_summaries
+allowed-tools: Bash, Read, Write, Edit, mcp__mabl__get_current_user, mcp__plugin_mabl_mabl__get_current_user, mcp__mabl__list_mabl_workspaces, mcp__plugin_mabl_mabl__list_mabl_workspaces, mcp__mabl__list_mabl_applications, mcp__plugin_mabl_mabl__list_mabl_applications, mcp__mabl__list_mabl_environments, mcp__plugin_mabl_mabl__list_mabl_environments, mcp__mabl__list_mabl_credentials, mcp__plugin_mabl_mabl__list_mabl_credentials, mcp__mabl__list_mabl_test_run_summaries, mcp__plugin_mabl_mabl__list_mabl_test_run_summaries, mcp__mabl__create_mabl_environment, mcp__plugin_mabl_mabl__create_mabl_environment, mcp__mabl__create_mabl_application, mcp__plugin_mabl_mabl__create_mabl_application, mcp__mabl__create_mabl_application_deployment, mcp__plugin_mabl_mabl__create_mabl_application_deployment
 ---
 
 # mabl init
@@ -67,13 +67,13 @@ material for the memory file.
 One call (default limit 100) is enough — don't chase pagination. A `nextCursor`
 can come back even when everything fit; page only if there are more than 100.
 
-If no applications or environments come back, this workspace isn't set up for
-testing yet. Don't write an empty table — tell the user to add an application
-and a deployment in mabl first (or that tests can still target an ad-hoc URL via
-`urlOverride`), and check they picked the workspace they meant in step 1. Same
-if apps and environments exist but none has a deployment `url`: there's no
-deployment for `run_mabl_test_cloud` to resolve, so tell the user to add one, or
-record that runs must pass `urlOverride`.
+If no applications or environments come back, the workspace isn't set up for
+testing yet. Don't write an empty table. Check it's the workspace the user meant,
+then offer to create what's missing: ask for an app name, an environment name
+(e.g. Staging) and the URL, repeat them back, and on a yes call
+`create_mabl_environment`, then `create_mabl_application` with its id, and carry
+on. If apps and environments exist but none has a URL, offer to add one with
+`create_mabl_application_deployment`. If the user declines, runs need `urlOverride`.
 
 ### 3. Decide how to choose an application & environment
 
