@@ -134,7 +134,7 @@ numbers are global per entity, so a version created on a feature branch resolves
 from either lane with no branch parameter.
 
 **A bare `<id>` is the *global latest* version — which may live on a branch.** It
-is *not* "latest on master".
+is *not* "latest on main".
 
 | Want | Use | Not |
 |---|---|---|
@@ -316,7 +316,7 @@ extraction, so the match is exact. Recipes: `references/reading-the-diff.md`,
 "Was it extracted into a reusable flow?".
 
 **Pass the branch.** `get_mabl_flow_steps` takes a bare invariant id and defaults
-to master, so a flow created on an agent-edit branch reads back `step_count: 0` —
+to main, so a flow created on an agent-edit branch reads back `step_count: 0` —
 indistinguishable from the steps having been deleted into an empty flow. The one
 check here that does not fail safe.
 
@@ -414,7 +414,7 @@ Four things about that list:
 
 - **`created_on_branch` is absent on old versions, and a branch filter drops
   them.** Versions predating branching carry only `version`, `is_latest` and
-  `created_time`. Asking `list_mabl_flow_versions({ branch: "master" })` for one
+  `created_time`. Asking `list_mabl_flow_versions({ branch: "main" })` for one
   flow here returned 4 of its 11 versions: it dropped the versions created on
   other branches, as asked, and also every undated version, which was not asked.
   Nothing in the response says anything was dropped. Resolve over the
@@ -778,7 +778,7 @@ mabl flows compare <source> <target> --output json
 - **A shared flow's blast radius is not the test you started from.** Say which
   flow changed and note the reach; `list_mabl_tests_using_flow` enumerates
   callers and this skill doesn't call it for you.
-- **A flow read defaults to master.** Pass the branch from
+- **A flow read defaults to main.** Pass the branch from
   `created_on_branch` — the same trap as the extraction check.
 - **Find a test's flows from its `EvaluateFlow` steps**, not from
   `get_mabl_test_steps`'s `flows` array: on the test checked here that array held
