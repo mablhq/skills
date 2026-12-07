@@ -5,6 +5,11 @@ All notable changes to the `mabl` plugin are documented here. Format follows
 the `version` field in `plugin.json` (kept in sync across all manifests — see
 `CLAUDE.md`).
 
+## [1.15.5] - 2026-12-07
+### Changed
+- The skills and the branch merge status now call mabl's default branch `main`, matching the
+  mabl CLI. `master` still works everywhere a branch is passed; it is the name mabl stores.
+
 ## [1.15.4] - 2026-12-07
 ### Changed
 - Pinned `chrome-devtools-mcp` moves from `1.14.0` to `1.15.0`.

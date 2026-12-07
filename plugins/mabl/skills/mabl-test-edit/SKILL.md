@@ -228,12 +228,12 @@ list).
 
 ### Branches and confirming before the default branch
 
-Both step tools take an optional `branch` **name** and default to `master`
-(mabl's default branch; `main` is accepted as an alias). List branches with
+Both step tools take an optional `branch` **name** and default to `main`,
+mabl's default branch (it also answers to `master`, its stored name). List branches with
 `mcp__mabl__list_mabl_branches({ testId: "<*-j>" })`.
 
 **Confirm with the user before writing to the default branch.** When `branch`
-is omitted, `master`, or `main`, the edit lands on the shared mainline that
+is omitted, `main`, or `master`, the edit lands on the shared mainline that
 plans run against — say so and get an explicit OK first. Writing to a named
 non-default branch doesn't need that confirmation. (The agent lane manages its
 own branching — don't apply this rule there.)
