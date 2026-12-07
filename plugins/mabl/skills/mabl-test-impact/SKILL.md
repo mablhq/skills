@@ -23,8 +23,8 @@ first `mabl` command, not before the workflow:
 ```bash
 # Check the mabl CLI is installed and recent enough; install/upgrade if not
 MIN_MABL_CLI_VERSION=2.132.3
-command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.154.2
-[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.154.2
+command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.156.4
+[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.156.4
 ```
 
 That check, the dispatch script in `references/local-run-dispatch.md`, and any `curl` (the
@@ -121,11 +121,11 @@ there is anything to find.
 | **Credentials** | **Provisional here, pinned when you scope the call**: the authoritative one comes from run history, which doesn't exist until the analysis returns. `list_mabl_credentials` names them | The browser signs in as someone else and writes to their account |
 | **Run mode** | `local CLI` · `cloud` · `CI advisory (analysis only)` (**Run it**) | You validate deployed code while believing you validated your branch |
 | **Run scope** | The user's words, settled here; the ids they resolve to in **Screen before you run**. `list_mabl_environments` and `list_mabl_plans` fill in named values | You run tests nobody asked about, or skip the ones they did ask for |
-| **mabl branch** | The current git branch (`git branch --show-current`); empty, `main`, `master`, or a name outside `[A-Za-z0-9][A-Za-z0-9._/-]*` means master, no lookup. Else find an open mabl branch of that name in the workspace above: `mabl branches describe '<name>' --name -w <workspace-id>`, or `list_mabl_branches` without the CLI. A lookup that errors is not "not found": say so and ask. State `mabl branch: <name>`, `master`, or `master (<name> not found)` | Tests written or repaired on your mabl branch are analyzed and run at their master version: a new test reads as a gap, a repaired one is judged by its old steps |
+| **mabl branch** | The current git branch (`git branch --show-current`); empty, `main`, `master`, or a name outside `[A-Za-z0-9][A-Za-z0-9._/-]*` means main, mabl's default branch, no lookup. Else find an open mabl branch of that name in the workspace above: `mabl branches describe '<name>' --name -w <workspace-id>`, or `list_mabl_branches` without the CLI. A lookup that errors is not "not found": say so and ask. State `mabl branch: <name>`, `main`, or `main (<name> not found)` | Tests written or repaired on your mabl branch are analyzed and run at their main version: a new test reads as a gap, a repaired one is judged by its old steps |
 
 **Use the mabl branch everywhere**, for every test: `branch` on `analyze_test_impact`,
 `run_mabl_test_cloud`, `get_mabl_test_steps`, and the label-scope `list_mabl_tests`; `--mabl-branch`
-on `mabl tests run` and `tests export`. A test with no version on it runs master anyway. On master, pass none.
+on `mabl tests run` and `tests export`. A test with no version on it runs main anyway. On main, pass none.
 
 Every one fails the same way — not with an error, but with a plausible answer about something you
 didn't mean — so a value you correct three steps later invalidates every step before it. Two can't
@@ -730,7 +730,7 @@ the report says nothing ran (`references/ci-advisory.md`).
 
 ```
 ## Test impact analysis
-Scope:      <application> · <workspace> · mabl branch: <name | master | master (<name> not found)> · <deployment> · <what ran: see below> · <PR @ commit sha> · scope: <plan names | labels | all impacted> (<in-scope>/<impacted> in scope)
+Scope:      <application> · <workspace> · mabl branch: <name | main | main (<name> not found)> · <deployment> · <what ran: see below> · <PR @ commit sha> · scope: <plan names | labels | all impacted> (<in-scope>/<impacted> in scope)
 Analysis:   <N> candidates, <N> gaps · moreMayExist: <bool> · runContextIncomplete: <bool>
 Validated:  <test> — passed | failed · <cause>
 Previously: <test> — passed · carried from <sha>   (follow-up commits only; never counted in Validated)

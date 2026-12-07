@@ -203,7 +203,7 @@ list_mabl_flow_versions({ flowId: "<*-f>" })        # take created_on_branch
 get_mabl_flow_steps({ flow_id: "<*-f>", branch: "<that branch>" })
 ```
 
-**Pass the branch.** `get_mabl_flow_steps` accepts only a bare invariant id and defaults to master,
+**Pass the branch.** `get_mabl_flow_steps` accepts only a bare invariant id and defaults to main,
 so a flow created on an agent-edit branch reads back `step_count: 0` — indistinguishable from the
 steps having been deleted into an empty flow. Nothing in that response says "wrong branch", so this
 is the one check here that does not fail safe.
@@ -301,7 +301,7 @@ Three things this shape is deliberate about:
   answer from the timestamps instead of the ordering costs nothing and cannot silently invert.
 - **`.created_on_branch // "unrecorded"`.** Versions predating branching carry only `version`,
   `is_latest` and `created_time`. Reporting `unrecorded` keeps them; filtering the list with
-  `list_mabl_flow_versions({ branch: "master" })` drops them along with the other-branch
+  `list_mabl_flow_versions({ branch: "main" })` drops them along with the other-branch
   versions it was asked to drop — one flow here went from 11 versions to 4 — and nothing in the
   response says anything was dropped.
 - **The empty case is real** and is reported as unresolved, not as version 0. Run both sides,
@@ -362,7 +362,7 @@ than the author of any one version.
 | Waits counted as assertions | `WaitUntil` / `If` / `ElseIf` share the condition shape; count by the type key |
 | An `Assert*` that became a `WaitUntil` | a wait proves nothing, so this is a check removed while the step count stays intact |
 | Step groups expanded | flattened — a group header carries no nested `steps`, so grouped steps appear as their own entries |
-| A bare `<id>` assumed to mean "latest on master" | a bare reference resolves to the **global latest version**, which may have been created on a branch. Name both versions as `<id>:<N>` — a versioned reference is branch-independent on both lanes |
+| A bare `<id>` assumed to mean "latest on main" | a bare reference resolves to the **global latest version**, which may have been created on a branch. Name both versions as `<id>:<N>` — a versioned reference is branch-independent on both lanes |
 | `description` or `annotation` read as the step | both are server-rendered commentary and drift from the body. Strip them before comparing, and classify from `condition` / `extract` / `target` / `url` / `text` / `generator` |
 | An id mismatch read as a deletion | an id match proves a move; a mismatch proves nothing. Compare bodies with `id` excluded — a regenerated id is not a deleted step |
 | `EvaluateFlow` remove+add read as a dropped flow | an id-assignment migration nulls the removed side's id AND changes the description, so both id and descriptor pairing fail. Pair on `flow.invariant_id` + `stepNumber` |

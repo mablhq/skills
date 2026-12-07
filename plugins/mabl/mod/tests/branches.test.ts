@@ -9,6 +9,7 @@ import {
   branchesFeature,
   captureBranches,
   compareUrl,
+  displayBranch,
   isFeatureBranch,
   mergeStatusOf,
   mergeSummary,
@@ -50,6 +51,9 @@ test('branches', async () => {
   assert.equal(isFeatureBranch('Main'), false);
   assert.equal(isFeatureBranch(' master '), false);
   assert.equal(isFeatureBranch(undefined), false);
+  assert.equal(displayBranch('master'), 'main');
+  assert.equal(displayBranch('Main'), 'main');
+  assert.equal(displayBranch('feat-x'), 'feat-x');
   const slashTab = tabIdFor({kind: 'branch', id: 'feat/x'});
   assert.match(slashTab, /^mabl-branch-[\w-]+$/);
   assert.ok(slashTab !== tabIdFor({kind: 'branch', id: 'feat_x'}));
@@ -162,7 +166,7 @@ test('branches', async () => {
   assert.equal(conflicted.diverged.length, 2);
   assert.match(
     mergeSummary(conflicted),
-    /^Conflicted: 2 tests or flows changed on master/,
+    /^Conflicted: 2 tests or flows changed on main /,
   );
   assert.match(
     mergeSummary(
@@ -188,7 +192,7 @@ test('branches', async () => {
         }),
       ),
     ),
-    /^Merges cleanly into master/,
+    /^Merges cleanly into main\./,
   );
   const missing = mergeStatusOf(
     result(

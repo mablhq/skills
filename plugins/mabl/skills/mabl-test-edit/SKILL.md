@@ -29,8 +29,8 @@ job is picking the right one.
 ```bash
 # Check the mabl CLI is installed and recent enough; install/upgrade if not
 MIN_MABL_CLI_VERSION=2.111.0
-command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.154.2
-[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.154.2
+command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.156.4
+[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.156.4
 
 mabl auth login --auto   # one-time OAuth in browser — required before any command
 mabl auth info    # verify you're logged in and the token hasn't expired
@@ -228,12 +228,12 @@ list).
 
 ### Branches and confirming before the default branch
 
-Both step tools take an optional `branch` **name** and default to `master`
-(mabl's default branch; `main` is accepted as an alias). List branches with
+Both step tools take an optional `branch` **name** and default to `main`,
+mabl's default branch (it also answers to `master`, its stored name). List branches with
 `mcp__mabl__list_mabl_branches({ testId: "<*-j>" })`.
 
 **Confirm with the user before writing to the default branch.** When `branch`
-is omitted, `master`, or `main`, the edit lands on the shared mainline that
+is omitted, `main`, or `master`, the edit lands on the shared mainline that
 plans run against — say so and get an explicit OK first. Writing to a named
 non-default branch doesn't need that confirmation. (The agent lane manages its
 own branching — don't apply this rule there.)

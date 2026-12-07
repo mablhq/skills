@@ -20,10 +20,10 @@ installed CLI is authoritative over any of them.
   target" nor "interesting test," and a terrible canary. Such a test is not in the unattended local
   wave, and the flag is never yours to add (`SKILL.md`, **Hard gates**); a site note that permits
   it goes on the `mabl` command lines below.
-- **Every test runs at its master version unless you say otherwise.** `tests run` takes
+- **Every test runs at its main version unless you say otherwise.** `tests run` takes
   `--mabl-branch`; without it a candidate authored on your mabl branch runs the version from before
   the change. The recipe carries the branch on every dispatch when `MABL_BRANCH` is set, and a test
-  with no edits on that branch still runs its master version, so setting it costs nothing for the
+  with no edits on that branch still runs its main version, so setting it costs nothing for the
   rest of the wave.
 - The CLI runs its own test set **sequentially**. For real parallelism, fan out one process per test,
   not one CLI invocation with many.
@@ -118,10 +118,10 @@ export MABL_URL="https://<registered-local-origin>:PORT" MABL_CRED=<credentials-
 # REPORTING only -- the credential still decides where the browser operates.
 export MABL_WS=<workspace-id>
 
-# The mabl branch from the preflight, if any; empty on master.
+# The mabl branch from the preflight, if any; empty on main.
 # When set, every dispatch passes --mabl-branch, so a candidate authored on that
-# branch runs its branch version instead of the master version that predates the
-# change (SKILL.md, Preflight). Tests with no edits on it run master regardless.
+# branch runs its branch version instead of the main version that predates the
+# change (SKILL.md, Preflight). Tests with no edits on it run main regardless.
 export MABL_BRANCH=''   # the preflight's mabl branch, single-quoted
 
 # Screened ids, split by side-effect band (SKILL.md, Side-effect bands). Only three
