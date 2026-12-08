@@ -5,6 +5,13 @@ All notable changes to the `mabl` plugin are documented here. Format follows
 the `version` field in `plugin.json` (kept in sync across all manifests — see
 `CLAUDE.md`).
 
+## [1.15.6] - 2026-12-08
+### Changed
+- `mabl-test-edit` says what to do when mabl holds a save for approval: show the user what
+  changes, as before and after, with the approval link, then stop. Before, an agent could
+  leave the link in a subagent's output where nobody read it, or answer an approval with a
+  message.
+
 ## [1.15.5] - 2026-12-07
 ### Changed
 - The skills and the branch merge status now call mabl's default branch `main`, matching the

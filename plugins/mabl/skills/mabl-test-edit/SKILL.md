@@ -22,7 +22,7 @@ allowed-tools: Bash, mcp__mabl__*, mcp__plugin_mabl_mabl__*
 # mabl test edit
 
 Change an existing mabl test. Three lanes, cheapest first — the skill's real
-job is picking the right one.
+job is picking the right one. Any save can be held for approval: read `references/approvals.md`.
 
 ## Prerequisites
 
@@ -280,10 +280,10 @@ flow id). Get it from `mcp__mabl__get_current_user` or
 `mcp__mabl__list_mabl_workspaces` — or reuse the workspace already saved in your
 agent memory.
 
-Returns `{ sessionId, viewTaskUrl }`. It's an async cloud session (minutes, real
-compute), not a deterministic edit — poll `mcp__mabl__get_agent_session({ sessionId,
-messageLimit: 0 })`, answer any question with `mcp__mabl__send_agent_message`, and
-once it completes verify with `mcp__mabl__run_mabl_test_cloud`. Write the `testCase` the way you
+Returns `{ sessionId, viewTaskUrl }`. It's an async cloud session (minutes, real compute), not a
+deterministic edit — poll `mcp__mabl__get_agent_session({ sessionId, messageLimit: 0 })`, answer any
+question with `mcp__mabl__send_agent_message` (an approval isn't one: `references/approvals.md`),
+and once it completes verify with `mcp__mabl__run_mabl_test_cloud`. Write the `testCase` the way you
 would an authoring intent: concrete about what to change and what to verify.
 
 The agent lane runs its **own** branch handling (a `branch` name in
