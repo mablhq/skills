@@ -5,6 +5,11 @@ All notable changes to the `mabl` plugin are documented here. Format follows
 the `version` field in `plugin.json` (kept in sync across all manifests — see
 `CLAUDE.md`).
 
+## [1.15.7] - 2026-12-14
+### Changed
+- Pinned `chrome-devtools-mcp` moves from `1.15.0` to `1.16.0`.
+- Pinned `@mablhq/mabl-cli` moves from `2.156.4` to `2.157.19`.
+
 ## [1.15.6] - 2026-12-08
 ### Changed
 - `mabl-test-edit` says what to do when mabl holds a save for approval: show the user what
