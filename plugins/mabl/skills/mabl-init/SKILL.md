@@ -9,9 +9,9 @@ description: |
   Fire when the user says "set up mabl", "mabl init", "initialize mabl",
   "configure mabl for this project", "save my mabl workspace / application /
   environment / credentials", "add mabl to my CLAUDE.md", or "/mabl-init".
-  Run this once per project, before authoring or running tests. For creating a
-  single test use mabl-test-authoring; for a whole suite use
-  mabl-test-coverage-design.
+  Run this once per project, before authoring or running tests. Don't use for
+  creating a single test (mabl-test-authoring), a whole suite
+  (mabl-test-coverage-design), or debugging a failing run (mabl-debug).
 allowed-tools: Bash, Read, Write, Edit, mcp__mabl__get_current_user, mcp__plugin_mabl_mabl__get_current_user, mcp__mabl__list_mabl_workspaces, mcp__plugin_mabl_mabl__list_mabl_workspaces, mcp__mabl__list_mabl_applications, mcp__plugin_mabl_mabl__list_mabl_applications, mcp__mabl__list_mabl_environments, mcp__plugin_mabl_mabl__list_mabl_environments, mcp__mabl__list_mabl_credentials, mcp__plugin_mabl_mabl__list_mabl_credentials, mcp__mabl__list_mabl_test_run_summaries, mcp__plugin_mabl_mabl__list_mabl_test_run_summaries, mcp__mabl__create_mabl_environment, mcp__plugin_mabl_mabl__create_mabl_environment, mcp__mabl__create_mabl_application, mcp__plugin_mabl_mabl__create_mabl_application, mcp__mabl__create_mabl_application_deployment, mcp__plugin_mabl_mabl__create_mabl_application_deployment
 ---
 

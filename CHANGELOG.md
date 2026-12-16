@@ -5,6 +5,23 @@ All notable changes to the `mabl` plugin are documented here. Format follows
 the `version` field in `plugin.json` (kept in sync across all manifests — see
 `CLAUDE.md`).
 
+## [1.16.0] - 2026-12-15
+### Added
+- Google Antigravity plugin. Install the `plugins/mabl` folder into Antigravity to get all
+  the mabl skills and the three MCP servers, with OAuth sign-in to the hosted `mabl` server.
+
+### Changed
+- Every `SKILL.md` body now fits in 24,000 bytes, the most Antigravity loads. Lookup
+  material moved into each skill's `references/` folder, with a pointer where it is needed:
+  `mabl-test-impact`, `mabl-version-compare`, `mabl-test-coverage-design`,
+  `mabl-test-authoring` (the `--test-information` fields), and `mabl-debug` (the
+  `list-steps` field table). The steps and rules stay in `SKILL.md`.
+- The descriptions of `mabl-debug`, `mabl-init`, `mabl-test-edit`, and
+  `mabl-version-compare` say what each skill is not for, so it doesn't fire on a request
+  another skill owns.
+- `mabl-test-impact` shows the test URL in its run-plan example as `viewTestUrl` instead of
+  a link to a file that doesn't exist.
+
 ## [1.15.7] - 2026-12-14
 ### Changed
 - Pinned `chrome-devtools-mcp` moves from `1.15.0` to `1.16.0`.
