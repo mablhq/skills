@@ -90,6 +90,10 @@ The frontmatter `name` in `SKILL.md` must match the folder name exactly, lowerca
 
 OpenAI Codex hard-truncates a skill description at 1024 characters, mid-word, so anything past that never reaches the matcher that decides whether the skill fires. CI measures the description the way a YAML loader resolves it — a block scalar joined into one line — and fails over budget. Front-load scope and triggers, and keep boundary clauses and negative triggers ahead of anything optional so truncation can't eat them.
 
+### SKILL.md bodies have a 24,000-byte budget
+
+Google Antigravity loads only the first 24,000 bytes of a `SKILL.md` body, and silently drops the rest (an agent can still read the whole file if prompted, but it won't on its own). CI fails any body over budget. Keep the workflow spine in `SKILL.md` — every step, decision point, and hard rule — and move lookup material (field tables, worked examples, templates, command details) into `references/`, with a pointer at the moment the reader needs it.
+
 ### Frontmatter carries only the six spec keys
 
 `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools` — the full list the Agent Skills spec allows. Any other key makes claude.ai skill upload, the Skills API, and `package_skill.py` fail with a hard "Unexpected key(s)" error, so Claude Code-only fields (`disable-model-invocation`, `user-invocable`, `model`, `context`, `hooks`) stay out; a plugin-delivered skill carrying `disable-model-invocation` is also invisible in Cursor. CI checks this.
@@ -128,14 +132,14 @@ node .github/scripts/validate-antigravity-parity.mjs   # Antigravity manifest pa
 node --test .github/scripts/lib/frontmatter.test.mjs    # the frontmatter reader's folding rules
 node --test .github/scripts/lib/line-ceiling.test.mjs   # the SKILL.md line ceiling
 node --test .github/scripts/lib/allowed-tools.test.mjs  # allowed-tools MCP name pairing
-node .github/scripts/validate-skills.mjs               # skill frontmatter, description budget, line ceiling, allowed-tools pairing, sibling dependency declarations
+node .github/scripts/validate-skills.mjs               # skill frontmatter, description budget, line ceiling, body byte budget, allowed-tools pairing, sibling dependency declarations
 claude plugin test plugins/mabl                         # the Claude-only mod in plugins/mabl/mod (its tests/*.test.ts)
 pnpm install && pnpm check                              # ESLint + Prettier on the mod (`pnpm fix` applies the fixes)
 ```
 
 `scripts/validate-template.mjs` is vendored verbatim from [`cursor/plugin-template`](https://github.com/cursor/plugin-template) — it's the validator the Cursor team's submission checklist runs. Keep it in sync if that upstream script changes. Its "no hooks/hooks.json" line is an expected warning (the Claude-only mod declares its hooks in `plugins/mabl/mod/hooks.json`), not an error.
 
-To test the Claude plugin end to end: `claude --plugin-dir <this repo>` in any project, or `/plugin marketplace add <this repo path>` + `/plugin install mabl@mabl`.
+To test the Claude plugin end to end: `claude --plugin-dir <this repo>/plugins/mabl` in any project, or `/plugin marketplace add <this repo path>` + `/plugin install mabl@mabl`.
 
 To test the Copilot plugin: in VS Code, run **Chat: Install Plugin From Source** and point it at this repo (a local path or the GitHub URL).
 

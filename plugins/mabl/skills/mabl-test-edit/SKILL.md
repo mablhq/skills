@@ -9,13 +9,12 @@ description: |
   to modify it: "rename this test", "add a label", "disable that test", "delete
   step 7", "make step 4 wait for the spinner to disappear", "change the URL that
   step 2 opens".
-  For CREATING a new test use mabl-test-authoring; for debugging a FAILING test
-  use mabl-debug.
-  One boundary: if the test was just authored this session and its validation
-  found a gap, mabl-test-authoring's validate-and-fix step owns that decision —
-  it holds the authoring intent and the rule against converging by deleting
-  coverage. Don't take the decision over. Do accept the specifiable fixes it
-  routes here: a structured step edit is instant and cannot delete anything.
+  Don't use for CREATING a test (mabl-test-authoring) or debugging a FAILING
+  one (mabl-debug). Don't overrule mabl-test-authoring's validate-and-fix step
+  on a gap in a test authored this session: it holds the authoring intent and
+  the rule against converging by deleting coverage. Do accept the specifiable
+  fixes it routes here: a structured step edit is instant and cannot delete
+  anything.
 allowed-tools: Bash, mcp__mabl__*, mcp__plugin_mabl_mabl__*
 ---
 

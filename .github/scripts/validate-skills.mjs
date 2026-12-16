@@ -14,6 +14,8 @@
 //   5. SKILL.md sits at its line ceiling (lib/line-ceiling.mjs).
 //   6. Every MCP entry in allowed-tools for a server this plugin ships is listed
 //      under both the plugin and the hand-configured name (lib/allowed-tools.mjs).
+//   7. The SKILL.md body fits in 24,000 bytes — Google Antigravity loads only
+//      that much of it, so anything past it silently drops out.
 // Exits non-zero with a clear message on any failure.
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -28,6 +30,9 @@ const errors = [];
 
 // Codex truncates a skill description at this many characters.
 const DESCRIPTION_LIMIT = 1024;
+
+// Antigravity loads at most this many bytes of a SKILL.md body.
+const BODY_BYTE_LIMIT = 24000;
 
 // The complete key list from the Agent Skills spec. Claude Code-only fields
 // (`disable-model-invocation`, `user-invocable`, `model`, `context`, `hooks`)
@@ -151,6 +156,14 @@ for (const folder of validSkillNames) {
   const lineError = checkLineCount(folder, countLines(raw));
   if (lineError) errors.push(lineError);
 
+  // 7. Body size.
+  const bodyBytes = Buffer.byteLength(body, 'utf8');
+  if (bodyBytes > BODY_BYTE_LIMIT) {
+    errors.push(
+      `${rel}: body is ${bodyBytes} bytes, over the ${BODY_BYTE_LIMIT}-byte budget — Google Antigravity loads only the first ${BODY_BYTE_LIMIT} bytes of a SKILL.md body, so everything past that never reaches the agent; move detail into references/ instead`,
+    );
+  }
+
   // 6. Both names for every plugin MCP entry.
   for (const unpaired of unpairedMcpEntries(splitAllowedTools(values['allowed-tools']), mcpServers)) {
     errors.push(
@@ -232,5 +245,5 @@ if (errors.length) {
 }
 
 console.log(
-  `All ${validSkillNames.length} skills in plugins/mabl/skills/ are valid: name matches folder, description within ${DESCRIPTION_LIMIT} characters, spec-only frontmatter keys, SKILL.md at its line ceiling, both names for every plugin MCP entry, and a declared dependency for every sibling it routes to.`,
+  `All ${validSkillNames.length} skills in plugins/mabl/skills/ are valid: name matches folder, description within ${DESCRIPTION_LIMIT} characters, spec-only frontmatter keys, SKILL.md at its line ceiling, body within ${BODY_BYTE_LIMIT} bytes, both names for every plugin MCP entry, and a declared dependency for every sibling it routes to.`,
 );
