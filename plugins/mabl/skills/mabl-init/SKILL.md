@@ -61,8 +61,7 @@ environments, and URLs together.
 Also call `list_mabl_environments` (same `workspaceId`) to catch environments
 that exist but have no deployment yet (these have a name and id but no URL).
 
-Show the user a table: application → environment → URL. This is the raw
-material for the memory file.
+Show the user a table (application → environment → URL), the raw material for the memory file.
 
 One call (default limit 100) is enough — don't chase pagination. A `nextCursor`
 can come back even when everything fit; page only if there are more than 100.
@@ -116,9 +115,8 @@ credentials — and only then show the `list_mabl_credentials` list. If a test
 needs no login, store no credential for it.
 
 Per stored credential: **name, ID, and type** plus the note — never a username
-or password (the MCP server never returns those). A credential's *name* can
-embed a test-account username, and this file is committed and shared with your
-team, so it's fine for IDs and names but never a place for real secrets.
+or password. This file is committed and shared, so it holds IDs and names (a name
+can embed a test-account username) but never real secrets.
 
 ### 5. Choose how and where to persist the setup
 
@@ -141,24 +139,23 @@ Ask the user how they want it saved — don't assume a file. Offer:
   `.github/instructions/mabl.instructions.md` with `applyTo`). Pairs naturally
   with the folder-based strategy from step 3 — scope the rule's globs to the
   mapped folders so the right app/environment loads per path.
-- **(c) A skill** — a small `mabl-config` skill (a `SKILL.md` in the client's
-  skills directory, e.g. `.claude/skills/mabl-config/SKILL.md`, or `.agents/skills/mabl-config/SKILL.md` in Devin) the agent
-  invokes on demand. Only pick this if you'd rather it not always be in context
-  — the IDs won't be loaded unless the skill is triggered.
+- **(c) A skill** — a small `mabl-config` skill (e.g. `.claude/skills/mabl-config/SKILL.md`, or `.agents/skills/mabl-config/SKILL.md` in Devin) the agent
+  invokes on demand, for when it shouldn't always be in context: the IDs load only
+  when the skill is triggered.
 
 Default to (a) at the project root. Confirm the format and the resolved path
 with the user before writing.
 
 ### 6. Write (or merge) the setup
 
-Fill in the template below from what you gathered, honoring the "write only what
-the user chose" rule above — no extra applications, environments, or credentials.
+Fill in the template below, honoring the "write only what the user chose" rule.
 For "Choosing an application & environment", keep only the block that matches the
 strategy from step 3, and drop the other two and the `<!-- … -->` picker markers
-(guides for you, not content for the file).
+(guides for you, not content for the file). Write the last two sections only when
+`analyze_test_impact` is in your tool list. **Requires `mabl-test-coverage-design`.**
+If that skill isn't there, leave out "Cover a feature or a change".
 
-Then save it in the format chosen in step 5. The content is identical; only the
-wrapper differs:
+Then save it in the format chosen in step 5; only the wrapper differs:
 
 - **Memory file** → the template as a `## mabl testing` section. If the file
   exists, `Read` it and replace an existing `## mabl testing` section (else
@@ -166,18 +163,15 @@ wrapper differs:
 - **Rule** → a new rule file with the client's rule frontmatter and the template
   as the body (Cursor `.mdc` with `globs`, Copilot `.instructions.md` with
   `applyTo`). For the folder-based strategy, set the globs to the mapped folders.
-- **Skill** → a `SKILL.md` (e.g. `mabl-config`) whose YAML frontmatter (the
-  `---` block) has a `name` and a **trigger-first `description`**, with the
-  template as the body. The description must fire before any mabl work (e.g.
+- **Skill** → a `SKILL.md` (e.g. `mabl-config`) with YAML frontmatter: a `name`
+  and a **trigger-first `description`** that fires before any mabl work (e.g.
   "Read before creating or running any mabl test in this project — holds the
-  workspace, applications, and credentials to use"). Without frontmatter the
-  skill won't load; without that trigger the IDs won't be in context when tests
-  are later authored — either way it defeats the point of saving them.
+  workspace, applications, and credentials to use"), and the template as the
+  body. Without either, the IDs aren't in context when tests are authored.
 
 ### 7. Confirm and suggest a next step
 
-Summarize what you saved (workspace, number of apps and credentials, file path)
-and suggest a smoke check, e.g.:
+Summarize what you saved (workspace, apps, credentials, path) and suggest a smoke check:
 
 > Try: *"create a mabl test for &lt;a page in your app&gt;"* — I'll use the
 > workspace and app you just configured.
@@ -186,10 +180,9 @@ and suggest a smoke check, e.g.:
 
 ## Setup content template
 
-This is the content to save — as a `## mabl testing` section (memory file), or
-as the body of a rule or skill (see step 6). Replace every `<…>` and drop rows /
-blocks that don't apply. Reference mabl tools by their plain names (the agent
-maps them to its own MCP tool names).
+This is the content to save (see step 6 for the wrapper). Replace every `<…>`,
+drop rows / blocks that don't apply, and reference mabl tools by their plain
+names (the agent maps them to its own MCP tool names).
 
 ```markdown
 ## mabl testing
@@ -257,4 +250,11 @@ it creates an empty, non-runnable test envelope.
   mabl resolves the matching deployment/URL automatically. Pass `urlOverride`
   to run against an ad-hoc URL such as a preview deploy.
 - A plan: `run_mabl_plan` with the `planId` (ends in `-p`).
+
+### Check what a code change affects
+`analyze_test_impact` with the change (a PR link or a summary of the diff) and
+the `applicationId` → the existing tests to run, and the coverage gaps.
+
+### Cover a feature or a change
+Use the `mabl-test-coverage-design` skill.
 ```

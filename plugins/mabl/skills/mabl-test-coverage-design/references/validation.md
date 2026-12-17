@@ -42,8 +42,9 @@ mabl tests export <createdTestId> --format json --file /tmp/built-<createdTestId
 jq '[.. | objects | keys[] | select(startswith("Assert"))] | length' /tmp/built-<createdTestId>.json
 ```
 
-Every "verify / check / assert that ..." in the intent needs a matching
-`Assert*` step, and the actions the intent asked for must be present. **Zero
+Compare that count with the assertions the intent lists — one per changed value
+after a round trip. Fewer means a value goes unchecked: name it, and the test is
+not validated. The actions the intent asked for must be present too. **Zero
 assertions is always a failure**, whatever the run reported. (`mabl tests
 export` writes a file and prints nothing; it refuses default and performance
 tests — if it refuses, say so and validate behavior only.)

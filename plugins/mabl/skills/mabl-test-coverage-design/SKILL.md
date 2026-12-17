@@ -2,76 +2,61 @@
 name: mabl-test-coverage-design
 description: >
   Use when asked to create MULTIPLE mabl tests / a whole suite for a feature
-  area — "add mabl coverage for X", "cover the X page/feature with mabl tests",
-  "design a mabl test suite for X", "let's create tests for X", "explore X and
-  create tests", or "/mabl-test-coverage-design". For testing a page, screen,
-  form, flow, or feature broadly, not one specific scenario. This skill explores
-  the feature, designs the set of tests, then authors each one in the mabl cloud.
-  For a SINGLE test, use mabl-test-authoring directly.
-allowed-tools: Bash, mcp__chrome-devtools__*, mcp__plugin_mabl_chrome-devtools__*
+  area or a code change — "add mabl coverage for X", "cover the X page/feature
+  with mabl tests", "design a mabl test suite for X", "let's create tests for
+  X", "add tests for this change", or "/mabl-test-coverage-design". For testing
+  a page, screen, form, flow, feature or change broadly, not one specific
+  scenario. This skill has the mabl exploration agent explore the change in the
+  live app, designs the suite from its report, then authors each test in the
+  mabl cloud. For a SINGLE test, use mabl-test-authoring directly. The next
+  step after mabl-test-impact: it covers the gaps an analysis found. Also fires
+  on "cover the gaps", "add tests for what the impact analysis found".
+allowed-tools: Bash
 ---
 
 # mabl test coverage design
 
-Turn "add coverage for <feature>" into a focused **suite** of mabl tests.
-You explore the live app to decide *what* to test; the mabl cloud authoring
-agent figures out *how* to perform each test. This skill owns the design and
-fan-out; it authors each test with `mabl agent authoring` (the companion
-`mabl-test-authoring` skill documents that command in depth).
+Turn "add coverage for <feature or change>" into a focused **suite** of mabl
+tests. You describe the change; the mabl exploration agent explores the live app
+and proposes tests; you design the suite from its report and author each test
+with `mabl agent authoring` (`mabl-test-authoring` documents it in depth).
 
 ## Prerequisites
 
 ```bash
 # Check the mabl CLI is installed and recent enough; install/upgrade if not
-MIN_MABL_CLI_VERSION=2.124.30
+MIN_MABL_CLI_VERSION=2.138.4
 command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.157.19
 [ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.157.19
 
 mabl auth login --auto   # one-time OAuth in browser — required before any command
 ```
 
-You also need the **`chrome-devtools` MCP**, which drives its own real Chrome
-instance, to explore the app during the design phase. Don't use
-`chrome-for-mabl` here — that server attaches to the specific Chrome instance
-`mabl agent debug session` launches, so it can't drive a browser of its own.
-
 **The workflow and every rule live here; detail lives in the references.** Open
 the one that matches the step you're on, and not the others.
 
 | File | Read it when |
 |---|---|
-| `references/coverage-patterns.md` | Step 3: overlaying a coverage pattern on the surface you observed — the question set per UI pattern, plus a worked illustration |
+| `references/exploration.md` | Steps 1–4: where to find the change's analysis, a `change.md` example, the `mabl tests explore` command, and reading the report |
+| `references/coverage-patterns.md` | Step 5: overlaying a coverage pattern on the pages the report saw — the question set per UI pattern, plus a worked illustration |
 | `references/fan-out.md` | Step 8: writing a reference block or a copy intent, waiting on a `rate_limited` wave, polling a wave, recovering a failed launch, or choosing a copy source — with a worked copy graph |
 | `references/validation.md` | Step 9: the CLI probe, the export and trace commands for each check, and the three-state report table |
 
 ## The two constraints — fix these before anything else
 
-### 1. Black-box. Discover the feature by USING the app, never by reading source.
+### 1. Describe behavior, not code. The agent discovers the app by using it.
 
-Drive the app with the `chrome-devtools` MCP (a real Chrome). Everything you choose to test
-must come from what is visible on screen. **Do not open the app's source code to
-learn how the feature works or to build the test list.**
+You may read the code change (a diff, a pull request) or a spec to learn
+*what* changed. Write that down as behavior a user sees: which page, what a
+user can now do, what should happen. **Never put file names, component names,
+selectors or internal identifiers in the description, and never design a test
+from the code.** Tests come from what the exploration agent saw on screen: an
+agent driving a browser can't use code, and a spec says what should happen
+where the report says what does.
 
-This is the constraint agents break first. You are exploring to design
-*coverage* — not to find selectors. The cloud agent finds selectors itself, so
-reading source buys you nothing and quietly couples your tests to internal
-structure a user can't see.
-
-**Violating the letter of this rule is violating the spirit.** Reading the
-component "just to find the field names," "just to confirm the route," or "just
-to see what tabs exist" is reading source. Navigate to it instead.
-
-| Rationalization | Reality |
-|---|---|
-| "I'll just grep the route/component to find the page faster" | The navigation path IS part of the design. Click your way there; that path becomes how each test starts. |
-| "Reading the source tells me every field, so coverage is more complete" | It tells you fields a user can't see or assert on. Black-box coverage = what the surface exposes. Source-derived tests assert on the wrong things. |
-| "Feature flags / gating — I need the code to know what renders" | Then it renders or it doesn't *for this account*. Test what you actually see logged in as the test user. |
-| "It's faster than exploring" | Speed isn't the goal; designing the *right* tests is. Take the slow path on purpose. |
-
-**Red flags — STOP, you're about to break black-box:**
-- Opening, grepping, or reading any file in the app's source repo
-- Listing tabs/fields/routes from a component instead of from a screenshot
-- Asking "what does the code do here?" instead of "what happens when I click this?"
+**Red flags — STOP:** a selector, component or file name in the description or
+a `test_case`; a test the report gives no basis for; skipping
+`mabl tests explore` because the change "looks simple".
 
 ### 2. Self-isolating tests. Each test brings its own subject and cleans up.
 
@@ -88,32 +73,47 @@ If a test can't create its own subject, it must not delete anything.
 
 ## The workflow
 
-1. **Navigate to find it.** Drive the app click-by-click with the `chrome-devtools`
-   MCP until you reach the target view. Note the path — each intent starts from it.
-2. **Read the surface.** Take a snapshot of the interactive elements + a
-   screenshot. That list is the spec you design against.
-3. **Overlay a coverage pattern.** Read `references/coverage-patterns.md` now.
-   Match the surface to a UI pattern there (edit form, create form, list /
-   table, detail page, wizard) and instantiate every applicable question against
-   what you actually saw; ignore rows the surface doesn't expose. This is *how
-   you know what to test*. Look for the one genuinely app-specific control worth
-   its own test, and the user-visible signal that proves it worked.
-4. **Write one intent per behavior.** Each becomes a detailed `test_case`: the
-   steps, the self-isolation (create/delete own subject), and the safe inputs
-   that avoid side effects — inputs that don't trigger downstream automation,
-   notifications, billing events, or auto-created entities that would pollute
-   the workspace. Tell the planner which app / environment / credentials to
-   target so every test in the suite lands in the same place.
-5. **Verify on observables only.** Each assertion must be something a user can
-   see: a reopened field value, a control going disabled, a validation error
-   appearing, a row appearing/disappearing. Prefer signals a user can see over
-   internal state.
-6. **Scope deliberately.** Pick how many tests on purpose. State what you left
-   out and why (lower value, or not visible black-box). The count is a choice,
-   not a discovery.
-7. **Write the design record.** Emit a short doc capturing the reasoning:
-   constraints → navigation path → observed surface → pattern overlay → chosen
-   tests + what was dropped → the copy graph you'll author from.
+1. **Check generative AI, then find a test impact analysis.** Exploring needs
+   generative AI on the app's workspace, and so does `analyze_test_impact`, so
+   that tool is your check. Two cases are handled differently:
+   - **`analyze_test_impact` is missing or refuses.** If it's missing, reconnect
+     once (the tool list is fixed at connect). Still missing, or a call refuses
+     for the app's workspace: say this skill can't explore there, and stop.
+   - **The tool works, but the `mabl-test-impact` skill isn't there.**
+     **Requires `mabl-test-impact`.** Say so, then explore without an analysis.
+   - **Otherwise** find the change's analysis (`references/exploration.md`).
+     None found: suggest running one first and let the user decide; skip that
+     for a spec of something not built yet.
+2. **Describe the change** in product terms in `change.md`, from the code change
+   or a spec: the pages, what a user can now do, and one line per behavior to
+   check. Gather the app, URL, environment and credentials too.
+3. **Explore** with `mabl tests explore`, on this machine (it reaches localhost
+   and VPN apps) or with `--mode cloud` when the user asks or no browser opens
+   here (CI). Read `references/exploration.md` first: it has the command and how
+   to read the report. No report (a non-zero exit): say so, don't guess a design.
+4. **Hold the report to the bar.** It is input, not the design — fix what it
+   misses:
+   - A **contradicted** claim is a likely bug: report it, never assert it.
+   - **Every control** in the change is used by a test or named as left out,
+     with the report's `not_exercised` reason.
+   - **One test per behavior** — not one per field, not one long test.
+   - **Round trip:** after a save, reload or reopen and assert each changed
+     value, one assertion each. Add the ones the proposed tests lack.
+   - **Own data** through a create flow and a delete flow: the smallest create
+     form, a unique name, delete through the real confirm. Watch for records
+     whose creation creates others, such as a signup that also sends a welcome
+     email, and pick inputs that avoid them.
+5. **Overlay a coverage pattern** from `references/coverage-patterns.md` on the
+   pages the report saw. Look for the one app-specific control worth its own
+   test, and the user-visible signal that proves it worked.
+6. **Write one intent per behavior** from `tests_to_create`: a `test_case` with
+   the self-isolation, safe inputs (no downstream automation, notifications,
+   billing, or auto-created records), `required` steps and `deterministic`
+   assertions as hard rules, and the same app, environment and credentials for all.
+7. **Verify on observables only:** a reopened field value, a control going
+   disabled, a validation error, a row appearing or disappearing. Pick how many
+   tests on purpose, then write the design record: description → what the report
+   saw → pattern → chosen tests, and dropped ones with why → the copy graph.
 8. **Fan out.** Author each intent with `mabl agent authoring` (below). Before
    the first `plan` call, build the **copy graph** (*The copy graph* below) —
    which test each starts from, so which wave it goes out in — and author it in
@@ -279,8 +279,8 @@ spend that. Never heal automatically across a whole suite.
   **unverified**, naming the missing capability once. Don't re-run the tests
   instead.
 - **Does it contain what you asked for?** Export it and count its `Assert*`
-  steps against every "verify / check / assert" in the intent. **Zero assertions
-  is always a failure**, whatever the run reported.
+  steps: fewer than the intent's (one per changed value) fails, so name the
+  unchecked value. **Zero assertions is always a failure**, whatever the run reported.
 - **Did it run, and pass for the right reason?** Use the run the agent already
   reported (`reportedTestRunId`) — don't fire a new one. Match steps by
   `description`, never by position; every assertion must be `passed` and **not
@@ -393,7 +393,7 @@ because its source didn't finish.
 Put the graph in the design record and print it before you start — each test,
 what it copies from, what it references, and which wave it goes out in.
 **Show it, don't gate on it**; a wrong source costs one test's consistency, which
-step 9 catches.
+validation catches.
 
 **Then keep it as the run's ledger.** Write each `sessionId` next to its test as
 you launch. With six sessions open asking near-identical credential questions,

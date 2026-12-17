@@ -8,7 +8,7 @@
 |-------|--------------|
 | [`mabl-init`](skills/mabl-init/SKILL.md) | One-time project setup: records your workspace, apps, environments, and credentials in agent memory. |
 | [`mabl-test-authoring`](skills/mabl-test-authoring/SKILL.md) | Plan a test in plain language, generate it in the mabl cloud, and check it against what you asked for. |
-| [`mabl-test-coverage-design`](skills/mabl-test-coverage-design/SKILL.md) | Explore a feature like a user and author a suite of self-isolating tests, each checked against the ask. |
+| [`mabl-test-coverage-design`](skills/mabl-test-coverage-design/SKILL.md) | Describe a feature or change, reuse its test impact analysis, have the mabl exploration agent explore it on your machine or in the cloud, and author a suite of self-isolating tests from its report, each checked against the ask. |
 | [`mabl-test-edit`](skills/mabl-test-edit/SKILL.md) | Change an existing test through the cheapest lane that works, confirming before it writes to the default branch. |
 | [`mabl-version-compare`](skills/mabl-version-compare/SKILL.md) | Say what changed between two versions of a test or flow, separating real changes from reorganization. |
 | [`mabl-test-edit-verify`](skills/mabl-test-edit-verify/SKILL.md) | Certify an edit against its intent and the prior version instead of trusting one green run; never edits or merges. |
