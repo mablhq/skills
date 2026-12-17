@@ -2,7 +2,7 @@
 
 **Independent verification for agentic development using the world's most advanced testing harness.** mabl closes the loop between application change and verified behavior — authoring, orchestrating, executing, and maintaining automated test suites, analyzing failures, and generating reporting, all with the auditable evidence that business-critical applications require.
 
-This repo packages mabl's agent skills as a **Claude Code plugin**, a **Cursor plugin**, a **GitHub Copilot plugin**, an **OpenAI Codex plugin**, and a **Devin plugin** (all named `mabl`), and as **agent skills** installable with the GitHub CLI — so your coding agent can create, run, and debug mabl end-to-end tests without leaving your editor or terminal.
+This repo packages mabl's agent skills as a **Claude Code plugin**, a **Cursor plugin**, a **GitHub Copilot plugin**, an **OpenAI Codex plugin**, a **Devin plugin**, and a **Google Antigravity plugin** (all named `mabl`), and as **agent skills** installable with the GitHub CLI — so your coding agent can create, run, and debug mabl end-to-end tests without leaving your editor or terminal.
 
 Trusted by industry leaders like Microsoft, JetBlue, and Priceline.
 
@@ -27,6 +27,7 @@ Trusted by industry leaders like Microsoft, JetBlue, and Priceline.
 | [`mabl-test-edit-verify`](plugins/mabl/skills/mabl-test-edit-verify/SKILL.md) | Certify an edit against its intent and the prior version instead of trusting one green run; never edits or merges. |
 | [`mabl-debug`](plugins/mabl/skills/mabl-debug/SKILL.md) | Triage a failed run from its artifacts, then reproduce and verify the fix step by step in a live Chrome. |
 | [`mabl-test-impact`](plugins/mabl/skills/mabl-test-impact/SKILL.md) | Find, screen, and run the existing tests a code change reaches, and report the gaps; never starts a plan run itself. |
+| [`mabl-playwright-export`](plugins/mabl/skills/mabl-playwright-export/SKILL.md) | Move a mabl browser test into your Playwright project, fitted to its config and run locally until it passes. |
 
 ### MCP servers
 
@@ -35,16 +36,16 @@ The plugin also configures three MCP servers (Claude Code wires these automatica
 | Server | Type | Purpose |
 |--------|------|---------|
 | `mabl` | Hosted (`https://mcp.mabl.com/mcp`) | Structured tools for your workspace: failure analysis with root-cause inference, test details, applications, environments, credentials, and more. |
-| `chrome-for-mabl` | Local (`npx chrome-devtools-mcp@1.10.1`) | Attaches to the Chrome instance that `mabl agent debug session` launches, so the agent can see and drive the live browser while reproducing a failure. |
-| `chrome-devtools` | Local (`npx chrome-devtools-mcp@1.10.1`) | Drives its own real Chrome instance so the agent can explore an app while designing test coverage — not attached to a debug session. |
+| `chrome-for-mabl` | Local (`npx chrome-devtools-mcp@1.16.0`) | Attaches to the Chrome instance that `mabl agent debug session` launches, so the agent can see and drive the live browser while reproducing a failure. |
+| `chrome-devtools` | Local (`npx chrome-devtools-mcp@1.16.0`) | Drives its own real Chrome instance so the agent can explore an app while designing test coverage — not attached to a debug session. |
 
 ## Prerequisites
 
-1. A [mabl account](https://www.mabl.com/registration/signup) (free trial available).
+1. A [mabl account](https://www.mabl.com/trial-registration) (free trial available).
 2. The mabl CLI, authenticated:
 
    ```bash
-   npm install -g @mablhq/mabl-cli@2.138.4
+   npm install -g @mablhq/mabl-cli@2.157.19
    mabl auth login --auto
    ```
 
@@ -111,6 +112,23 @@ Or in the Devin web app:
 
 Skills and all three MCP servers are configured in one step. The hosted `mabl` server uses OAuth — Devin prompts you to authorize it on first use.
 
+### Google Antigravity
+
+The repo is also an Antigravity plugin (`plugins/mabl/.antigravity-plugin/`). Antigravity installs it from the `plugins/mabl` subdirectory. With the [Antigravity CLI](https://antigravity.google/docs/getting-started/):
+
+```bash
+agy plugin install https://github.com/mablhq/skills/tree/main/plugins/mabl
+```
+
+Without the CLI, copy that folder into Antigravity's plugins directory instead:
+
+```bash
+git clone https://github.com/mablhq/skills.git
+cp -R skills/plugins/mabl ~/.gemini/config/plugins/mabl
+```
+
+Restart Antigravity, and `mabl` appears under **Customizations → Installed**. Skills and all three MCP servers are configured in one step. The hosted `mabl` server uses OAuth — Antigravity prompts you to authorize it on first use.
+
 ### GitHub Copilot CLI (and other agents) via `gh skill`
 
 ```bash
@@ -123,6 +141,7 @@ gh skill install mablhq/skills mabl-test-edit-verify
 gh skill install mablhq/skills mabl-version-compare
 gh skill install mablhq/skills mabl-debug
 gh skill install mablhq/skills mabl-test-impact
+gh skill install mablhq/skills mabl-playwright-export
 ```
 
 `gh skill install` installs skills only. The skills also need their MCP servers — `mabl-init` uses the hosted `mabl` server, and the debugging and test-impact skills also use the `chrome-*` servers — so add them to your agent's MCP configuration:
@@ -132,11 +151,11 @@ gh skill install mablhq/skills mabl-test-impact
   "mcpServers": {
     "chrome-for-mabl": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@1.10.1", "--browserUrl", "http://127.0.0.1:9222"]
+      "args": ["-y", "chrome-devtools-mcp@1.16.0", "--browserUrl", "http://127.0.0.1:9222"]
     },
     "chrome-devtools": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@1.10.1"]
+      "args": ["-y", "chrome-devtools-mcp@1.16.0"]
     },
     "mabl": {
       "type": "http",
@@ -172,7 +191,7 @@ Exactly what the live view does on its own, without the model asking:
 
 - **What it reads from the conversation.** It watches your agent's `Bash` calls and `mabl` MCP tool calls, with their output, to recognize mabl items (ids, names, links, statuses). It reads nothing else from the conversation. After Claude Code compacts the conversation, it adds one note listing the items it is tracking, so your agent keeps track of them too.
 - **Hooks.** `tool.call`: after your agent's `Bash` or `mabl` MCP call finishes, it reads the result as above; it never blocks, changes, or reruns the call. `command.run`: it answers only `/mabl`. `session.compact` and `prompt.submit`: after a compaction, it adds that one note before your next prompt; it doesn't read or change your prompt.
-- **MCP tools it calls itself**, all on the `mabl` server: `get_mabl_test_run`, `get_mabl_plan_run`, `get_mabl_deployment_status`, `mabl_authoring_status`, `get_mabl_authoring_steps`, `get_mabl_flow_steps`, `get_mabl_branch_merge_status`, and `list_mabl_applications` to check items. It also calls `rerun_mabl_test` when you click **Re-run**, and `mabl_authoring_answer` when you click **Send**. These send item ids, and for **Send** the answer you typed, to mabl at `https://mcp.mabl.com/mcp`. Nothing is sent anywhere else.
+- **MCP tools it calls itself**, all on the `mabl` server: `get_mabl_test_run`, `get_mabl_plan_run`, `get_mabl_deployment_status`, `get_agent_session`, `get_mabl_flow_steps`, `get_mabl_branch_merge_status`, and `list_mabl_applications` to check items. It also calls `rerun_mabl_test` when you click **Re-run**, and `send_agent_message` when you click **Send**. These send item ids, and for **Send** the answer you typed, to mabl at `https://mcp.mabl.com/mcp`. Nothing is sent anywhere else.
 - **Programs it runs.** The mabl CLI your agent used, either `mabl` or `npx @mablhq/mabl-cli@<exact version>`, only as `agent authoring status --session-id <id>` and `agent debug session list-steps <id> -o json`. To open a mabl link in your browser it runs `open` (macOS), `xdg-open` (Linux), or `rundll32 url.dll,FileProtocolHandler` (Windows), and only for `https://` links on `mabl.com`.
 - **Files it reads.** `~/.mabl/debug/<session id>/session.json`, which the mabl CLI writes for a debug session. It reads the `HOME` or `USERPROFILE` environment variable to find it.
 

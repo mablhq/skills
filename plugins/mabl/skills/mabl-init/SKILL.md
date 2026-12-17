@@ -9,10 +9,10 @@ description: |
   Fire when the user says "set up mabl", "mabl init", "initialize mabl",
   "configure mabl for this project", "save my mabl workspace / application /
   environment / credentials", "add mabl to my CLAUDE.md", or "/mabl-init".
-  Run this once per project, before authoring or running tests. For creating a
-  single test use mabl-test-authoring; for a whole suite use
-  mabl-test-coverage-design.
-allowed-tools: Bash, Read, Write, Edit, mcp__mabl__get_current_user, mcp__plugin_mabl_mabl__get_current_user, mcp__mabl__list_mabl_workspaces, mcp__plugin_mabl_mabl__list_mabl_workspaces, mcp__mabl__list_mabl_applications, mcp__plugin_mabl_mabl__list_mabl_applications, mcp__mabl__list_mabl_environments, mcp__plugin_mabl_mabl__list_mabl_environments, mcp__mabl__list_mabl_credentials, mcp__plugin_mabl_mabl__list_mabl_credentials, mcp__mabl__list_mabl_test_run_summaries, mcp__plugin_mabl_mabl__list_mabl_test_run_summaries
+  Run this once per project, before authoring or running tests. Don't use for
+  creating a single test (mabl-test-authoring), a whole suite
+  (mabl-test-coverage-design), or debugging a failing run (mabl-debug).
+allowed-tools: Bash, Read, Write, Edit, mcp__mabl__get_current_user, mcp__plugin_mabl_mabl__get_current_user, mcp__mabl__list_mabl_workspaces, mcp__plugin_mabl_mabl__list_mabl_workspaces, mcp__mabl__list_mabl_applications, mcp__plugin_mabl_mabl__list_mabl_applications, mcp__mabl__list_mabl_environments, mcp__plugin_mabl_mabl__list_mabl_environments, mcp__mabl__list_mabl_credentials, mcp__plugin_mabl_mabl__list_mabl_credentials, mcp__mabl__list_mabl_test_run_summaries, mcp__plugin_mabl_mabl__list_mabl_test_run_summaries, mcp__mabl__create_mabl_environment, mcp__plugin_mabl_mabl__create_mabl_environment, mcp__mabl__create_mabl_application, mcp__plugin_mabl_mabl__create_mabl_application, mcp__mabl__create_mabl_application_deployment, mcp__plugin_mabl_mabl__create_mabl_application_deployment
 ---
 
 # mabl init
@@ -24,9 +24,11 @@ setup where you want it — an agent memory file, a rule, or a skill.
 
 ## Prerequisites
 
-This skill uses the hosted **`mabl` MCP server** (bundled with this plugin) —
-not the mabl CLI. Start by calling `get_current_user` to grab
-`defaultWorkspaceId` (the fallback workspace when the user doesn't pick one).
+This skill uses the hosted **`mabl` MCP server** (bundled with the mabl plugin)
+— not the mabl CLI — and needs a mabl account. First call `get_current_user` to
+grab `defaultWorkspaceId` (the fallback workspace when the user doesn't pick
+one). If `get_current_user` isn't in your tool list, or the call fails, stop and
+write nothing, then tell the user why using `references/cant-reach-mabl.md`.
 
 ## Workflow
 
@@ -61,14 +63,16 @@ that exist but have no deployment yet (these have a name and id but no URL).
 
 Show the user a table (application → environment → URL), the raw material for the memory file.
 
-One call (default limit 100) is enough. A `nextCursor` can come back even when
-everything fit, so page only when there are genuinely more than 100.
+One call (default limit 100) is enough — don't chase pagination. A `nextCursor`
+can come back even when everything fit; page only if there are more than 100.
 
-No applications or environments means the workspace isn't set up for testing:
-write no empty table; tell the user to add an application and a deployment (or to
-target an ad-hoc URL via `urlOverride`), and check the workspace from step 1. With
-no deployment `url` at all, tell them to add one or record that runs must pass
-`urlOverride`.
+If no applications or environments come back, the workspace isn't set up for
+testing yet. Don't write an empty table. Check it's the workspace the user meant,
+then offer to create what's missing: ask for an app name, an environment name
+(e.g. Staging) and the URL, repeat them back, and on a yes call
+`create_mabl_environment`, then `create_mabl_application` with its id, and carry
+on. If apps and environments exist but none has a URL, offer to add one with
+`create_mabl_application_deployment`. If the user declines, runs need `urlOverride`.
 
 ### 3. Decide how to choose an application & environment
 
@@ -144,14 +148,14 @@ with the user before writing.
 
 ### 6. Write (or merge) the setup
 
-Fill in the template below from what you gathered, honoring the "write only what
-the user chose" rule above — no extra applications, environments, or credentials.
+Fill in the template below, honoring the "write only what the user chose" rule.
 For "Choosing an application & environment", keep only the block that matches the
 strategy from step 3, and drop the other two and the `<!-- … -->` picker markers
-(guides for you, not content for the file).
+(guides for you, not content for the file). Write the last two sections only when
+`analyze_test_impact` is in your tool list. **Requires `mabl-test-coverage-design`.**
+If that skill isn't there, leave out "Cover a feature or a change".
 
-Then save it in the format chosen in step 5. The content is identical; only the
-wrapper differs:
+Then save it in the format chosen in step 5; only the wrapper differs:
 
 - **Memory file** → the template as a `## mabl testing` section. If the file
   exists, `Read` it and replace an existing `## mabl testing` section (else
@@ -176,10 +180,9 @@ Summarize what you saved (workspace, apps, credentials, path) and suggest a smok
 
 ## Setup content template
 
-This is the content to save — as a `## mabl testing` section (memory file), or
-as the body of a rule or skill (see step 6). Replace every `<…>` and drop rows /
-blocks that don't apply. Reference mabl tools by their plain names (the agent
-maps them to its own MCP tool names).
+This is the content to save (see step 6 for the wrapper). Replace every `<…>`,
+drop rows / blocks that don't apply, and reference mabl tools by their plain
+names (the agent maps them to its own MCP tool names).
 
 ```markdown
 ## mabl testing
@@ -231,10 +234,10 @@ Credential names, IDs, and types only — never usernames, passwords, or secrets
 If a test needs no login, omit the credential.
 
 ### Create a test
-1. `mabl_authoring_plan` — describe the test in plain language (which app/URL,
-   the steps, what to verify). Refine with the returned session id if needed.
-2. `mabl_authoring_initiate` — generate it in the cloud from that plan.
-3. `mabl_authoring_status` — poll until `completed`; you get the created test id.
+1. `mabl_authoring_initiate` — describe the test (app/URL, steps, checks) in
+   `testInformation`; or plan it with mabl first via `start_assistant_session`.
+2. `get_agent_session` (`messageLimit: 0`) — poll until `completed`, answering any
+   question with `send_agent_message`; `includeProgress: true` then gives `progress.createdTestId`.
 
 Or, when you already have the steps, create directly with `create_mabl_test`
 (`name`, `testType`, `applicationId`, `environmentId`, plus `credentialsId` for
@@ -253,8 +256,5 @@ it creates an empty, non-runnable test envelope.
 the `applicationId` → the existing tests to run, and the coverage gaps.
 
 ### Cover a feature or a change
-Explore it first, then author the tests it proposes: `mabl tests explore -a <app id>
---url <url> --change-description-file change.md` opens a browser on this machine
-(`--mode cloud` uses a mabl cloud browser; `--impact-session <id>` starts from an
-analysis). Its report says what works and which tests and flows to add.
+Use the `mabl-test-coverage-design` skill.
 ```

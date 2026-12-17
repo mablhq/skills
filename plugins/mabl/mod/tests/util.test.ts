@@ -40,7 +40,7 @@ test('only https mabl.com URLs open', () => {
 test('only the public CLI, run as a command, counts as a mabl call', () => {
   assert.equal(mablCall(bash('mabl tests list'))?.source, 'cli');
   assert.equal(
-    mablCall(bash('npx -y @mablhq/mabl-cli@2.138.4 tests list'))?.source,
+    mablCall(bash('npx -y @mablhq/mabl-cli@2.136.25 tests list'))?.source,
     'cli',
   );
   assert.equal(mablCall(bash('echo "a"; mabl tests list'))?.source, 'cli');
@@ -64,6 +64,7 @@ test('only the public CLI, run as a command, counts as a mabl call', () => {
 
   assert.ok(isMablTool('mcp__plugin_mabl_mabl__get_mabl_test_run'));
   assert.ok(isMablTool('mcp__mabl__analyze_test_impact'));
+  assert.ok(isMablTool('mcp__mabl__get_agent_session'));
   assert.ok(!isMablTool('mcp__plugin_mabl_chrome-for-mabl__evaluate_script'));
   assert.equal(
     mablCall({

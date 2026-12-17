@@ -5,19 +5,20 @@ All notable changes to the `mabl` plugin are documented here. Format follows
 the `version` field in `plugin.json` (kept in sync across all manifests — see
 `CLAUDE.md`).
 
-## [1.14.0] - 2026-10-29
+## [1.17.0] - 2026-12-17
 ### Changed
-- `mabl-test-coverage-design` no longer explores the app itself. It describes the change (from
-  a code change, a spec, or a test impact analysis session), runs `mabl tests explore` so the mabl
-  exploration agent explores it in the live app, and designs the suite from the agent's report:
-  what it saw, the selectors that held up, and the tests it proposes, reusing existing flows.
+- `mabl-test-coverage-design` no longer explores the app itself, so it no longer needs the
+  `chrome-devtools` MCP server. It describes the change (from a code change, a spec, or a test
+  impact analysis), runs `mabl tests explore` so the mabl exploration agent explores it in the
+  live app, and designs the suite from the agent's report: what it saw, the selectors that held
+  up, and the tests it proposes, reusing existing flows.
 - It first looks for a test impact analysis that already belongs to the change: one from the
   conversation, or the one a CI job posted on the pull request. With none, it suggests running one
   first with `mabl-test-impact`; its passing tests, failing runs and gaps give the exploration a
-  head start.
-- Exploring needs test impact analysis and generative AI on the workspace. When the
-  `analyze_test_impact` tool is missing or refuses, the skill says so and stops instead of
-  starting an exploration that cannot run.
+  head start. Without the `mabl-test-impact` skill, it explores without an analysis.
+- Exploring needs generative AI on the app's workspace, and so does `analyze_test_impact`. When
+  that tool is missing or refuses, the skill says so and stops instead of starting an exploration
+  that cannot run.
 - The exploration runs in a browser on your machine by default, which also reaches localhost and
   VPN apps, or in a mabl cloud browser with `--mode cloud`.
 - The suite no longer copies the report as it is. Each test covers one behavior, asserts every
@@ -26,11 +27,108 @@ the `version` field in `plugin.json` (kept in sync across all manifests — see
   than its design.
 - `mabl-test-coverage-design` now presents itself as the next step after `mabl-test-impact`, and
   fires on asks like "cover the gaps" after an analysis.
-- `mabl-init` now also writes how to check what a code change affects (test impact analysis) and
-  how to explore a feature or a change before authoring tests (`mabl tests explore`), so the agent
-  knows both exist.
 - `mabl-test-coverage-design` needs mabl CLI 2.138.4 or newer, the first with `mabl tests explore`
-  and its `--mode` flag. Every skill now installs that CLI version.
+  and its `--mode` flag.
+- When `analyze_test_impact` is in the tool list, `mabl-init` also writes how to check what a
+  code change affects (test impact analysis), and points to `mabl-test-coverage-design` to cover
+  a feature or a change, so the agent knows both exist.
+
+## [1.16.0] - 2026-12-15
+### Added
+- Google Antigravity plugin. Install the `plugins/mabl` folder into Antigravity to get all
+  the mabl skills and the three MCP servers, with OAuth sign-in to the hosted `mabl` server.
+
+### Changed
+- Every `SKILL.md` body now fits in 24,000 bytes, the most Antigravity loads. Lookup
+  material moved into each skill's `references/` folder, with a pointer where it is needed:
+  `mabl-test-impact`, `mabl-version-compare`, `mabl-test-coverage-design`,
+  `mabl-test-authoring` (the `--test-information` fields), and `mabl-debug` (the
+  `list-steps` field table). The steps and rules stay in `SKILL.md`.
+- The descriptions of `mabl-debug`, `mabl-init`, `mabl-test-edit`, and
+  `mabl-version-compare` say what each skill is not for, so it doesn't fire on a request
+  another skill owns.
+- `mabl-test-impact` shows the test URL in its run-plan example as `viewTestUrl` instead of
+  a link to a file that doesn't exist.
+
+## [1.15.7] - 2026-12-14
+### Changed
+- Pinned `chrome-devtools-mcp` moves from `1.15.0` to `1.16.0`.
+- Pinned `@mablhq/mabl-cli` moves from `2.156.4` to `2.157.19`.
+
+## [1.15.6] - 2026-12-08
+### Changed
+- `mabl-test-edit` says what to do when mabl holds a save for approval: show the user what
+  changes, as before and after, with the approval link, then stop. Before, an agent could
+  leave the link in a subagent's output where nobody read it, or answer an approval with a
+  message.
+
+## [1.15.5] - 2026-12-07
+### Changed
+- The skills and the branch merge status now call mabl's default branch `main`, matching the
+  mabl CLI. `master` still works everywhere a branch is passed; it is the name mabl stores.
+
+## [1.15.4] - 2026-12-07
+### Changed
+- Pinned `chrome-devtools-mcp` moves from `1.14.0` to `1.15.0`.
+- Pinned `@mablhq/mabl-cli` moves from `2.154.2` to `2.156.4`.
+
+## [1.15.3] - 2026-12-01
+### Changed
+- When the chosen workspace has no applications or environments, `mabl-init` offers to create
+  them: it asks for an app name, an environment name and the URL, repeats them back, and on a
+  yes creates them and carries on with setup. When apps and environments exist but none has a
+  URL, it offers to add one. Before, it stopped and sent you to mabl to set them up.
+
+## [1.15.2] - 2026-11-30
+### Changed
+- Pinned `chrome-devtools-mcp` moves from `1.13.0` to `1.14.0`.
+- Pinned `@mablhq/mabl-cli` moves from `2.153.1` to `2.154.2`.
+
+## [1.15.1] - 2026-11-23
+### Changed
+- Pinned `chrome-devtools-mcp` moves from `1.12.0` to `1.13.0`.
+- Pinned `@mablhq/mabl-cli` moves from `2.144.10` to `2.153.1`.
+
+## [1.15.0] - 2026-11-18
+### Changed
+- The mabl MCP server retired its authoring-only session tools (`mabl_authoring_status`,
+  `get_mabl_authoring_steps`, `mabl_authoring_answer`, `mabl_authoring_list`,
+  `list_authoring_sessions`, `mabl_authoring_plan`, `mabl_authoring_merge`). `mabl-init` and
+  `mabl-test-edit` now track authoring sessions with `get_agent_session` and answer their
+  questions with `send_agent_message`, and the authoring panel in the Claude Code plugin reads
+  and answers sessions through the same tools.
+
+## [1.14.0] - 2026-11-13
+### Added
+- `mabl-playwright-export` moves a mabl browser test into your own Playwright project. The
+  mabl CLI translates the test, with locators picked from what mabl learned about your pages.
+  The skill then fits the spec to your project's config, login and credentials, writes the
+  steps the CLI can't translate where Playwright can express them, and runs the spec on your
+  machine until it passes. If repairs stall on a step or run long, it asks you whether to keep
+  going. It keeps a list of the steps still left to write, so it or you can pick up an
+  unfinished export later, and it never presents a spec it didn't run as verified.
+
+## [1.13.5] - 2026-11-10
+### Changed
+- `mabl-test-impact` handles an analysis that runs in the background: when `analyze_test_impact`
+  returns `done: false`, it polls `get_mabl_test_impact_result` until the result is ready, in CI
+  too. In Claude Code, the live view shows that analysis as running until its result arrives.
+
+## [1.13.4] - 2026-11-09
+### Fixed
+- `mabl-init` now explains why it stopped when it can't reach your mabl account. If the
+  `mabl` MCP server isn't connected, it says how to add it or sign in to it, and links the free
+  trial for anyone without an account. Other errors, like a timeout, are reported as they are,
+  not as a sign-in problem.
+
+## [1.13.3] - 2026-11-09
+### Changed
+- Pinned `@mablhq/mabl-cli` moves from `2.143.1` to `2.144.10`.
+
+## [1.13.2] - 2026-11-02
+### Changed
+- Pinned `chrome-devtools-mcp` moves from `1.10.1` to `1.12.0`.
+- Pinned `@mablhq/mabl-cli` moves from `2.136.25` to `2.143.1`.
 
 ## [1.13.1] - 2026-10-27
 ### Changed

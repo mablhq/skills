@@ -40,11 +40,16 @@ const branchDetail = (detail: unknown): BranchDetail =>
 const bool = (value: unknown): boolean | undefined =>
   typeof value === 'boolean' ? value : undefined;
 
-/** True for a named branch other than mabl's default (`master`, or its alias `main`). */
+const isDefaultBranch = (name: string): boolean =>
+  ['master', 'main'].includes(name.trim().toLowerCase());
+
+/** True for a named branch other than mabl's default (`main`, stored as `master`). */
 export const isFeatureBranch = (name: string | undefined): name is string =>
-  name !== undefined &&
-  name.trim() !== '' &&
-  !['master', 'main'].includes(name.trim().toLowerCase());
+  name !== undefined && name.trim() !== '' && !isDefaultBranch(name);
+
+/** The name to show for a branch: `main` for the default, whichever of its names mabl returned. */
+export const displayBranch = (name: string): string =>
+  isDefaultBranch(name) ? 'main' : name;
 
 const firstUrl = (data: Fields): string | undefined =>
   str(data.viewTestUrl) ?? str(data.viewTaskUrl) ?? str(data.url);
@@ -145,13 +150,13 @@ export const mergeSummary = (merge: MergeStatus): string => {
   if (merge.conflicted) {
     const count = merge.divergedCount ?? merge.diverged.length;
 
-    return `Conflicted: ${count} ${count === 1 ? 'test or flow' : 'tests or flows'} changed on ${merge.to} since this branch was cut. Merging would overwrite them.`;
+    return `Conflicted: ${count} ${count === 1 ? 'test or flow' : 'tests or flows'} changed on ${displayBranch(merge.to)} since this branch was cut. Merging would overwrite them.`;
   }
   if (merge.hasNewVersions === false) {
-    return `Nothing to merge: merging into ${merge.to} would only close the branch.`;
+    return `Nothing to merge: merging into ${displayBranch(merge.to)} would only close the branch.`;
   }
 
-  return `Merges cleanly into ${merge.to}.`;
+  return `Merges cleanly into ${displayBranch(merge.to)}.`;
 };
 
 /** The app's side-by-side view of one test or flow on two branches. */

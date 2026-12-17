@@ -4,14 +4,14 @@
 export const DEFAULT_LINE_CEILING = 500;
 
 export const LINE_CEILINGS = {
-  'mabl-debug': 504,
+  'mabl-debug': 493,
   'mabl-init': 260,
-  'mabl-test-authoring': 551,
-  'mabl-test-coverage-design': 610,
-  'mabl-test-edit': 338,
+  'mabl-test-authoring': 527,
+  'mabl-test-coverage-design': 401,
+  'mabl-test-edit': 337,
   'mabl-test-edit-verify': 442,
-  'mabl-test-impact': 791,
-  'mabl-version-compare': 812,
+  'mabl-test-impact': 351,
+  'mabl-version-compare': 438,
 };
 
 const CEILINGS_FILE = '.github/scripts/lib/line-ceiling.mjs';

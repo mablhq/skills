@@ -10,6 +10,9 @@ description: |
   (`*-jr`) or plan run ID (`*-pr`), asks to investigate / debug / fix /
   reproduce a failing test, or pairs "mabl" with words like "failing",
   "broken", "regression", "step through".
+  Don't use for creating a test (mabl-test-authoring), changing a test that
+  isn't failing (mabl-test-edit), or choosing which tests a code change needs
+  (mabl-test-impact).
 allowed-tools: Bash, mcp__mabl__*, mcp__plugin_mabl_mabl__*, mcp__chrome-for-mabl__*, mcp__plugin_mabl_chrome-for-mabl__*
 ---
 
@@ -22,8 +25,8 @@ Investigate a failed mabl test, reproduce it locally, and verify the fix.
 ```bash
 # Check the mabl CLI is installed and recent enough; install/upgrade if not
 MIN_MABL_CLI_VERSION=2.111.0
-command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.138.4
-[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.138.4
+command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.157.19
+[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.157.19
 
 mabl auth info    # verify you're logged in (run `mabl auth login --auto` if not)
 ```
@@ -458,17 +461,9 @@ matching `list-steps` entry shows `index: 27`. Don't try to reconcile
 them by counting — copy the `step_id` and pass that. The numbers are
 for humans to scan; `step_id` is the address.
 
-**Position / index / path on `list-steps` entries.** Each `list-steps`
-entry carries three positional fields plus `isCursor`, alongside `id`.
-They describe the same step from different angles — pick the one that
-matches the input the next command takes:
-
-| Field | Shape | What it is | Use it for |
-|---|---|---|---|
-| `position` | `"3.2"` | 1-based dot-notation walk through the step tree (flows / step groups descend into the next segment) | `set-current-step` / `run-step` / `run-to-step` all accept it as the step reference. Humans scanning the list match this against what the editor shows. |
-| `index` | `0` | 0-based global offset in the flattened runtime list — wrappers and their children share consecutive indices | Stable address for tooling iterating over the YAML output. Do NOT mix with `failure_summary.step_number` (per-flow, 1-based). |
-| `path` | `[2, 1]` | The same descent as `position`, but as a structured 0-based array (one less than each `position` segment — so `"3.2"` is `[2, 1]`). Matches `state.nextStepIndex` directly. | Programmatic walks (compare segment-by-segment, slice off the tail). Convert to a `position` string by adding 1 to each segment and joining with `.`. |
-| `isCursor` | `true` / `false` | Marks the entry the live cursor currently points at | The step `run-step` will execute when called with no `step_id`. |
+Each `list-steps` entry also carries `position`, `index`, `path`, and
+`isCursor`. Before picking which one to pass, read the field table in
+`references/command-reference.md` ("list-steps entry fields").
 
 `run-step` and `run-to-step` accept any of: the canonical step `id`,
 the 1-based `position` (bare integer like `"14"` or dot-notation like
@@ -482,12 +477,6 @@ nested children expanded inline beneath it). For a leaf step, only the
 bare `"3"` form works — `"3.1"` will fail with "no group or flow at 3"
 because step 3 has no children to descend into. Use `list-steps` to
 see the actual position field for the step you want.
-
-`position`, `path`, `isCursor` are always populated, even when
-`state.json` hasn't been seeded or its tree drifted from the
-snapshot — `list-steps` falls back to a flat 1-based position so the
-field is never useful-but-missing, and `isCursor` falls back to
-`session.currentStepIndex` so the cursor marker is always visible.
 
 ```bash
 mabl auth login --auto   # one-time OAuth in browser

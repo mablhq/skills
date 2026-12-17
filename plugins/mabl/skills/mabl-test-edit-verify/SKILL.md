@@ -79,9 +79,9 @@ list_mabl_test_versions({ testId: "<*-j>" })   // newest first; carries created_
 
 **Look on a branch first.** The normal subject here is a test edited on a branch
 and waiting on a merge decision, so when the caller names a test and no branch,
-don't settle for master: read the version list and take the newest version whose
-`created_on_branch` is not the default. That is the change under scrutiny, and
-saying which branch you picked is part of the answer.
+don't settle for main: read the version list and take the newest version whose
+`created_on_branch` is not the default (`main`, recorded there as `master`).
+That is the change under scrutiny; say which branch you picked.
 
 Where more than one branch carries a recent version of the same test, those are
 **different changes, not candidates for the same one**. Two branch names a
@@ -93,7 +93,7 @@ silently answers a question nobody asked.
   branch. Name it explicitly as `<id>:<N>`; a bare `<id>` means the global latest
   and may be someone else's.
 - **Before** — the newest version created on the branch this would merge *into*,
-  usually master. Not `N-1`. That is the state a merge would replace, and it is
+  usually main. Not `N-1`. That is the state a merge would replace, and it is
   the only baseline the verdict is about.
 
 Say which two you picked, and why, in the report.

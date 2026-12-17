@@ -9,28 +9,27 @@ description: |
   to modify it: "rename this test", "add a label", "disable that test", "delete
   step 7", "make step 4 wait for the spinner to disappear", "change the URL that
   step 2 opens".
-  For CREATING a new test use mabl-test-authoring; for debugging a FAILING test
-  use mabl-debug.
-  One boundary: if the test was just authored this session and its validation
-  found a gap, mabl-test-authoring's validate-and-fix step owns that decision —
-  it holds the authoring intent and the rule against converging by deleting
-  coverage. Don't take the decision over. Do accept the specifiable fixes it
-  routes here: a structured step edit is instant and cannot delete anything.
+  Don't use for CREATING a test (mabl-test-authoring) or debugging a FAILING
+  one (mabl-debug). Don't overrule mabl-test-authoring's validate-and-fix step
+  on a gap in a test authored this session: it holds the authoring intent and
+  the rule against converging by deleting coverage. Do accept the specifiable
+  fixes it routes here: a structured step edit is instant and cannot delete
+  anything.
 allowed-tools: Bash, mcp__mabl__*, mcp__plugin_mabl_mabl__*
 ---
 
 # mabl test edit
 
 Change an existing mabl test. Three lanes, cheapest first — the skill's real
-job is picking the right one.
+job is picking the right one. Any save can be held for approval: read `references/approvals.md`.
 
 ## Prerequisites
 
 ```bash
 # Check the mabl CLI is installed and recent enough; install/upgrade if not
 MIN_MABL_CLI_VERSION=2.111.0
-command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.138.4
-[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.138.4
+command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.157.19
+[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.157.19
 
 mabl auth login --auto   # one-time OAuth in browser — required before any command
 mabl auth info    # verify you're logged in and the token hasn't expired
@@ -228,12 +227,12 @@ list).
 
 ### Branches and confirming before the default branch
 
-Both step tools take an optional `branch` **name** and default to `master`
-(mabl's default branch; `main` is accepted as an alias). List branches with
+Both step tools take an optional `branch` **name** and default to `main`,
+mabl's default branch (it also answers to `master`, its stored name). List branches with
 `mcp__mabl__list_mabl_branches({ testId: "<*-j>" })`.
 
 **Confirm with the user before writing to the default branch.** When `branch`
-is omitted, `master`, or `main`, the edit lands on the shared mainline that
+is omitted, `main`, or `master`, the edit lands on the shared mainline that
 plans run against — say so and get an explicit OK first. Writing to a named
 non-default branch doesn't need that confirmation. (The agent lane manages its
 own branching — don't apply this rule there.)
@@ -280,10 +279,10 @@ flow id). Get it from `mcp__mabl__get_current_user` or
 `mcp__mabl__list_mabl_workspaces` — or reuse the workspace already saved in your
 agent memory.
 
-Returns `{ sessionId, viewTaskUrl }`. It's an async cloud session (minutes, real
-compute), not a deterministic edit — track it with
-`mcp__mabl__mabl_authoring_status({ sessionId })` and, once it completes,
-verify with `mcp__mabl__run_mabl_test_cloud`. Write the `testCase` the way you
+Returns `{ sessionId, viewTaskUrl }`. It's an async cloud session (minutes, real compute), not a
+deterministic edit — poll `mcp__mabl__get_agent_session({ sessionId, messageLimit: 0 })`, answer any
+question with `mcp__mabl__send_agent_message` (an approval isn't one: `references/approvals.md`),
+and once it completes verify with `mcp__mabl__run_mabl_test_cloud`. Write the `testCase` the way you
 would an authoring intent: concrete about what to change and what to verify.
 
 The agent lane runs its **own** branch handling (a `branch` name in
