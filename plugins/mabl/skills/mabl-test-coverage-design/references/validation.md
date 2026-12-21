@@ -24,7 +24,7 @@ rather learn that once than N times:
 # Match --step as a whole word: a plain substring search also matches the
 # older --step-run-id flag, so it would pass on a CLI that can't do this.
 mabl agent debug artifact --help 2>&1 | grep -qE '(^|[[:space:]])--step([[:space:]]|$)' \
-  || echo "This mabl CLI cannot validate authored tests — 'mabl agent debug artifact --step' is missing. Upgrade: npm install -g @mablhq/mabl-cli@2.157.19"
+  || echo "This mabl CLI cannot validate authored tests — 'mabl agent debug artifact --step' is missing. Upgrade: npm install -g @mablhq/mabl-cli@2.158.17"
 ```
 
 If that prints the warning, stop validating and report every authored test as

@@ -24,8 +24,8 @@ fan-out; it authors each test with `mabl agent authoring` (the companion
 ```bash
 # Check the mabl CLI is installed and recent enough; install/upgrade if not
 MIN_MABL_CLI_VERSION=2.124.30
-command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.157.19
-[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.157.19
+command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.158.17
+[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.158.17
 
 mabl auth login --auto   # one-time OAuth in browser — required before any command
 ```

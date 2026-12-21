@@ -5,6 +5,11 @@ All notable changes to the `mabl` plugin are documented here. Format follows
 the `version` field in `plugin.json` (kept in sync across all manifests — see
 `CLAUDE.md`).
 
+## [1.16.1] - 2026-12-21
+### Changed
+- Pinned `chrome-devtools-mcp` moves from `1.16.0` to `1.17.0`.
+- Pinned `@mablhq/mabl-cli` moves from `2.157.19` to `2.158.17`.
+
 ## [1.16.0] - 2026-12-15
 ### Added
 - Google Antigravity plugin. Install the `plugins/mabl` folder into Antigravity to get all
