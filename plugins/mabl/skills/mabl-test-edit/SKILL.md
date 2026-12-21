@@ -28,8 +28,8 @@ job is picking the right one. Any save can be held for approval: read `reference
 ```bash
 # Check the mabl CLI is installed and recent enough; install/upgrade if not
 MIN_MABL_CLI_VERSION=2.111.0
-command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.157.19
-[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.157.19
+command -v mabl >/dev/null 2>&1 || npm install -g @mablhq/mabl-cli@2.158.17
+[ "$(printf '%s\n%s' "$MIN_MABL_CLI_VERSION" "$(mabl --version)" | sort -V | head -1)" = "$MIN_MABL_CLI_VERSION" ] || npm install -g @mablhq/mabl-cli@2.158.17
 
 mabl auth login --auto   # one-time OAuth in browser — required before any command
 mabl auth info    # verify you're logged in and the token hasn't expired
