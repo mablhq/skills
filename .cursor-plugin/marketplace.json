@@ -7,12 +7,12 @@
   },
   "metadata": {
     "description": "Official mabl plugins for AI coding agents",
-    "version": "1.16.1"
+    "version": "1.17.0"
   },
   "plugins": [
     {
       "name": "mabl",
-      "source": "./plugins/mabl",
+      "source": "./",
       "description": "Independent verification for agentic development using the world's most advanced testing harness. Create, run, and debug mabl end-to-end tests directly from your coding agent."
     }
   ]

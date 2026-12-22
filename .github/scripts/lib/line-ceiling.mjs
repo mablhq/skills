@@ -22,7 +22,7 @@ export const countLines = (text) => (text.match(/\n/g) ?? []).length;
 // Returns an error message, or null when the skill sits at its ceiling (or,
 // unlisted, at or under the default).
 export function checkLineCount(skill, lines, ceilings = LINE_CEILINGS) {
-  const skillPath = `plugins/mabl/skills/${skill}/SKILL.md`;
+  const skillPath = `skills/${skill}/SKILL.md`;
   const remedy = 'move detail into references/ instead';
   if (!Object.hasOwn(ceilings, skill)) {
     if (lines <= DEFAULT_LINE_CEILING) return null;

@@ -1,54 +1,73 @@
 #!/usr/bin/env node
-// Codex consumes this repo as a plugin in plugins/mabl/, listed by
-// .agents/plugins/marketplace.json. plugins/mabl/ is the single home for the
-// skills and MCP config every surface shares, so there is nothing to copy or
-// keep in sync — only a few cross-surface invariants to assert:
-//   1. plugins/mabl/.codex-plugin/plugin.json stays in parity with the Claude
-//      manifest on the fields CLAUDE.md says to keep aligned.
-//   2. The manifest's path pointers (skills, mcpServers, interface.logo) resolve
-//      inside the plugin dir — Codex copies only this subdir on install, so
-//      anything outside it would be dropped.
-//   3. .agents/plugins/marketplace.json points at plugins/mabl with a matching name.
-// Exits non-zero with a clear message on any failure.
-import { existsSync } from 'node:fs';
+// Codex consumes this repo as a plugin rooted at the repo itself, listed by
+// .agents/plugins/marketplace.json. It copies the plugin directory into its
+// cache on install, which constrains the layout in two ways this script
+// enforces:
+//   1. Path pointers (skills, mcpServers, interface.logo) must resolve to
+//      existing files inside the repo — anything outside is not copied.
+//   2. Nothing on those paths may be a symlink. Codex does not follow them: it
+//      copies the plugin dir and silently drops symlinked content, so a
+//      symlinked skills/ yields a plugin with no skills and a successful-looking
+//      `codex plugin add`. Verified against codex-cli 0.149.1.
+// Plus manifest parity with the Claude manifest, and that the marketplace points
+// at the repo root. Exits non-zero with a clear message on any failure.
+import { existsSync, lstatSync, readdirSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createJsonReader, checkManifestParity } from './lib/manifest-parity.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const codexPluginDir = join(repoRoot, 'plugins', 'mabl');
 const errors = [];
 const readJson = createJsonReader(repoRoot, errors);
 
-// Assert a manifest path pointer resolves to an existing file INSIDE the plugin
-// dir. The "inside" part matters: Codex copies only plugins/mabl/ on install, so
-// a pointer that escapes it (e.g. "../foo") would be dropped — and a bare
-// existsSync would still pass if that outside path happened to exist.
+// Assert a manifest path pointer resolves to an existing file inside the repo.
+// A bare existsSync would pass on an escaping "../foo" that happened to exist.
 function checkPluginPath(field, value) {
   if (typeof value !== 'string') return;
-  const resolved = resolve(codexPluginDir, value);
-  const relativeToPluginDir = relative(codexPluginDir, resolved);
-  if (relativeToPluginDir.startsWith('..') || isAbsolute(relativeToPluginDir)) {
-    errors.push(`plugins/mabl/.codex-plugin/plugin.json: "${field}" path "${value}" resolves outside the plugin dir — Codex copies only plugins/mabl/ on install, so it would be dropped`);
+  const resolved = resolve(repoRoot, value);
+  const relativeToRoot = relative(repoRoot, resolved);
+  if (relativeToRoot.startsWith('..') || isAbsolute(relativeToRoot)) {
+    errors.push(`.codex-plugin/plugin.json: "${field}" path "${value}" resolves outside the repo — Codex would not copy it`);
   } else if (!existsSync(resolved)) {
-    errors.push(`plugins/mabl/.codex-plugin/plugin.json: "${field}" path "${value}" does not exist in the plugin dir`);
+    errors.push(`.codex-plugin/plugin.json: "${field}" path "${value}" does not exist`);
   }
 }
 
-// 1. Manifest parity with the Claude manifest, and 2. path pointers resolve
-// inside the plugin dir.
-const codexManifest = readJson('plugins/mabl/.codex-plugin/plugin.json');
-const claudeManifest = readJson('plugins/mabl/.claude-plugin/plugin.json');
+// Walk a path Codex will copy and reject any symlink along the way.
+function checkNoSymlinks(label, absPath) {
+  if (!existsSync(absPath)) return;
+  if (lstatSync(absPath).isSymbolicLink()) {
+    errors.push(`${label} (${relative(repoRoot, absPath) || '.'}) is a symlink — Codex drops symlinked content on install without reporting an error`);
+    return;
+  }
+  if (!lstatSync(absPath).isDirectory()) return;
+  for (const entry of readdirSync(absPath)) {
+    checkNoSymlinks(label, join(absPath, entry));
+  }
+}
+
+const codexManifest = readJson('.codex-plugin/plugin.json');
+const claudeManifest = readJson('.claude-plugin/plugin.json');
 if (codexManifest && claudeManifest) {
-  checkManifestParity(codexManifest, claudeManifest, 'plugins/mabl/.codex-plugin/plugin.json', errors);
+  checkManifestParity(codexManifest, claudeManifest, '.codex-plugin/plugin.json', errors);
 
   for (const field of ['skills', 'mcpServers']) {
     checkPluginPath(field, codexManifest[field]);
   }
   checkPluginPath('interface.logo', codexManifest.interface?.logo);
+
+  for (const [label, value] of [
+    ['skills tree', codexManifest.skills],
+    ['MCP config', codexManifest.mcpServers],
+    ['logo', codexManifest.interface?.logo],
+  ]) {
+    if (typeof value === 'string') {
+      checkNoSymlinks(label, resolve(repoRoot, value));
+    }
+  }
 }
 
-// 3. The Codex marketplace points at this plugin.
+// The Codex marketplace points at this repo as the plugin.
 const marketplace = readJson('.agents/plugins/marketplace.json');
 if (marketplace) {
   const mablEntry = Array.isArray(marketplace.plugins)
@@ -59,11 +78,11 @@ if (marketplace) {
   } else {
     const sourcePath = mablEntry.source?.path;
     const resolvedSource = sourcePath ? resolve(repoRoot, sourcePath) : null;
-    if (resolvedSource !== codexPluginDir) {
-      errors.push(`.agents/plugins/marketplace.json: plugin "mabl" source.path must point to ./plugins/mabl (got "${sourcePath}")`);
+    if (resolvedSource !== repoRoot) {
+      errors.push(`.agents/plugins/marketplace.json: plugin "mabl" source.path must point to ./ (got "${sourcePath}")`);
     }
-    if (!existsSync(join(codexPluginDir, '.codex-plugin', 'plugin.json'))) {
-      errors.push('.agents/plugins/marketplace.json: plugins/mabl has no .codex-plugin/plugin.json');
+    if (!existsSync(join(repoRoot, '.codex-plugin', 'plugin.json'))) {
+      errors.push('.agents/plugins/marketplace.json: the repo root has no .codex-plugin/plugin.json');
     }
   }
 }
@@ -74,4 +93,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log('Codex plugin manifest is in parity with the Claude manifest and the marketplace points at plugins/mabl.');
+console.log('Codex plugin manifest is in parity with the Claude manifest, its paths are real files, and the marketplace points at the repo root.');

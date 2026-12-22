@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "chrome-for-mabl": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.17.0",
+        "--browserUrl",
+        "http://127.0.0.1:9222"
+      ]
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.17.0"
+      ]
+    },
+    "mabl": {
+      "serverUrl": "https://mcp.mabl.com/mcp",
+      "headers": {
+        "x-api-key": "${MABL_API_KEY}"
+      },
+      "variables": [
+        {
+          "name": "MABL_API_KEY",
+          "title": "mabl API key",
+          "description": "An \"Editor\" API key from the mabl workspace the agent should work in, so every tool works (a \"Viewer\" key limits it to read-only tools). The key scopes the mabl server to that one workspace.",
+          "link": "https://help.mabl.com/hc/en-us/articles/17776006239764"
+        }
+      ]
+    }
+  }
+}

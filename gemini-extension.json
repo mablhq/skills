@@ -1,0 +1,14 @@
+{
+  "name": "mabl",
+  "version": "1.17.0",
+  "description": "Independent verification for agentic development using the world's most advanced testing harness. Create, run, and debug mabl end-to-end tests directly from your coding agent.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "mabl": {
+      "httpUrl": "https://mcp.mabl.com/mcp",
+      "oauth": {
+        "enabled": true
+      }
+    }
+  }
+}

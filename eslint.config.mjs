@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    files: ['plugins/mabl/mod/**/*.{ts,tsx}'],
+    files: ['mod/**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     rules: {
       ...prettierConfig.rules,

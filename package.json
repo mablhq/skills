@@ -3,8 +3,8 @@
   "private": true,
   "description": "Lint and format tooling for this repo. Not part of any plugin.",
   "scripts": {
-    "check": "eslint --max-warnings 0 plugins/mabl/mod && prettier --check plugins/mabl/mod",
-    "fix": "eslint --fix plugins/mabl/mod && prettier --write plugins/mabl/mod"
+    "check": "eslint --max-warnings 0 mod && prettier --check mod",
+    "fix": "eslint --fix mod && prettier --write mod"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
