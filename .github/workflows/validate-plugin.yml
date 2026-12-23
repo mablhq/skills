@@ -29,13 +29,13 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Check lint and formatting of the mod
         run: pnpm check
+      # Neither step is --strict: with the repo root as the plugin root, the
+      # validator warns that CLAUDE.md there is not shipped as plugin context.
+      # That file is contributor docs, so the warning stays. Errors still fail.
       - name: Validate marketplace manifest
-        run: pnpm dlx @anthropic-ai/claude-code plugin validate --strict .
-      # Not --strict: the validator warns that the root CLAUDE.md is not shipped
-      # as plugin context. That file is contributor docs for this repo, not
-      # plugin content, so the warning is intentional. Errors still fail.
+        run: pnpm dlx @anthropic-ai/claude-code plugin validate .
       - name: Validate plugin manifest
-        run: pnpm dlx @anthropic-ai/claude-code plugin validate plugins/mabl/.claude-plugin/plugin.json
+        run: pnpm dlx @anthropic-ai/claude-code plugin validate .claude-plugin/plugin.json
       # The Copilot / VS Code plugin manifest (root plugin.json) has no official
       # CLI validator yet, so check it ourselves: required fields, kebab-case
       # name, referenced paths exist, and parity with the Claude manifest.
@@ -52,21 +52,30 @@ jobs:
       # manifest stays in parity with the Claude manifest.
       - name: Validate Cursor cross-surface parity
         run: node .github/scripts/validate-cursor-parity.mjs
-      # Codex consumes the plugin from plugins/mabl/ (the single plugin home),
-      # listed by .agents/plugins/marketplace.json. Assert the Codex manifest stays
-      # in parity with the Claude manifest and the marketplace points at it.
+      # Codex copies the plugin dir into its cache and does not follow symlinks,
+      # so this also asserts every path the manifest points at is a real file.
       - name: Validate Codex cross-surface parity
         run: node .github/scripts/validate-codex-parity.mjs
-      # Devin installs from plugins/mabl/ and prefers .devin-plugin/plugin.json
-      # over the Claude manifest, so assert the two agree and that its skills and
-      # mcpServers paths stay inside plugins/mabl/.
+      # Gemini reads its manifest and its skills only from the repo root, and
+      # neither path is configurable — so assert both are actually there.
+      - name: Validate Gemini extension manifest
+        run: node .github/scripts/validate-gemini-manifest.mjs
+      # Antigravity reads .antigravity-plugin/plugin.json (which outranks the
+      # Copilot plugin.json at the root) and mcp_config.json. Its manifest schema
+      # rejects unknown fields, so the Copilot file cannot stand in for it, and
+      # its config is the one place the hosted server takes an API-key header.
+      - name: Validate Antigravity plugin manifest and MCP config
+        run: node .github/scripts/validate-antigravity-manifest.mjs
+      # The hosted endpoint is written under three different keys — `url` in the
+      # plugin MCP configs, `httpUrl` in the Gemini manifest, `serverUrl` in the
+      # Antigravity config — plus prose in the README and docs. Assert every
+      # occurrence still agrees.
+      - name: Validate MCP endpoint parity
+        run: node .github/scripts/validate-mcp-url-parity.mjs
+      # Devin prefers .devin-plugin/plugin.json over the Claude manifest, so
+      # assert the two agree and that its skills and mcpServers paths resolve.
       - name: Validate Devin cross-surface parity
         run: node .github/scripts/validate-devin-parity.mjs
-      # Antigravity installs from plugins/mabl/ and reads its own MCP file
-      # (remote servers take serverUrl), so assert its manifest and
-      # mcp_config.json stay in step with the Claude manifest and .mcp.json.
-      - name: Validate Antigravity cross-surface parity
-        run: node .github/scripts/validate-antigravity-parity.mjs
       # The frontmatter folding rules are what the description budget is
       # measured against, so they get direct tests — and they run before the
       # validator, so a broken reader can't green-light a PR.

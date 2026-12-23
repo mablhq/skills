@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Validates the skills in plugins/mabl/skills/ against the constraints the
+// Validates the skills in skills/ against the constraints the
 // install surfaces impose but no official validator checks:
 //   1. Frontmatter `name` equals the folder name — a mismatched or prefixed
 //      name silently fails to load in Copilot (see CLAUDE.md).
@@ -9,7 +9,7 @@
 //   3. Only the six frontmatter keys the Agent Skills spec allows.
 //   4. A file that routes to a sibling skill declares it with
 //      "**Requires `<name>`.**" — a skill can be installed on its own, and it
-//      cannot know which of the five surfaces installed it, so it names the
+//      cannot know which surface installed it, so it names the
 //      skill it needs rather than an install command.
 //   5. SKILL.md sits at its line ceiling (lib/line-ceiling.mjs).
 //   6. Every MCP entry in allowed-tools for a server this plugin ships is listed
@@ -25,7 +25,7 @@ import { checkLineCount, countLines, staleCeilings } from './lib/line-ceiling.mj
 import { splitAllowedTools, unpairedMcpEntries } from './lib/allowed-tools.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const skillsRoot = join(repoRoot, 'plugins', 'mabl', 'skills');
+const skillsRoot = join(repoRoot, 'skills');
 const errors = [];
 
 // Codex truncates a skill description at this many characters.
@@ -86,22 +86,22 @@ const skillNames = existsSync(skillsRoot)
       .sort()
   : [];
 if (!existsSync(skillsRoot)) {
-  errors.push('plugins/mabl/skills/ is missing — the plugin has no skills to validate');
+  errors.push('skills/ is missing — the plugin has no skills to validate');
 } else if (skillNames.length === 0) {
   // Otherwise a wiped-out skills directory reports "All 0 skills are valid".
-  errors.push('plugins/mabl/skills/ has no skill folders — the plugin ships no skills');
+  errors.push('skills/ has no skill folders — the plugin ships no skills');
 }
 
 errors.push(...staleCeilings(skillNames));
 
 // The servers the plugin ships, which are the ones Claude Code renames under a
 // plugin install.
-const mcpConfigPath = join(repoRoot, 'plugins', 'mabl', '.mcp.json');
+const mcpConfigPath = join(repoRoot, '.mcp.json');
 let mcpServers = [];
 try {
   mcpServers = Object.keys(JSON.parse(readFileSync(mcpConfigPath, 'utf8')).mcpServers ?? {});
 } catch (error) {
-  errors.push(`plugins/mabl/.mcp.json could not be read: ${error.message}`);
+  errors.push(`.mcp.json could not be read: ${error.message}`);
 }
 
 // Report a folder name that can't be a skill name, and drop it before it is
@@ -112,12 +112,12 @@ const validSkillNames = skillNames.filter((folder) => {
   // JSON.stringify, not the raw name: this is the one place a rejected name is
   // still printed, and a directory name may contain a newline, which would put
   // attacker text at the start of a log line where Actions reads `::` commands.
-  errors.push(`plugins/mabl/skills/${JSON.stringify(folder)}: folder name must be lowercase letters, numbers and hyphens only`);
+  errors.push(`skills/${JSON.stringify(folder)}: folder name must be lowercase letters, numbers and hyphens only`);
   return false;
 });
 
 // One pattern per sibling, compiled once from a name already proven clean. `/`
-// is excluded on both sides so a path — `plugins/mabl/skills/mabl-test-edit/`,
+// is excluded on both sides so a path — `skills/mabl-test-edit/`,
 // `references/mabl-test-edit.md` — isn't read as a routing hand-off and doesn't
 // demand a declaration for a link that routes nobody anywhere. A trailing `.`
 // stays a boundary, because "use mabl-test-edit." is a real mention.
@@ -126,7 +126,7 @@ const mentionPatterns = new Map(
 );
 
 for (const folder of validSkillNames) {
-  const rel = `plugins/mabl/skills/${folder}/SKILL.md`;
+  const rel = `skills/${folder}/SKILL.md`;
   const path = join(skillsRoot, folder, 'SKILL.md');
   // lstat, so a symlink reports as itself rather than as its target. Same rule
   // markdownFilesIn applies to the rest of the folder, and it binds harder here:
@@ -176,7 +176,7 @@ for (const folder of validSkillNames) {
   const routableFiles = [[rel, body]];
   for (const file of markdownFilesIn(join(skillsRoot, folder))) {
     if (file === path) continue;
-    const relFile = `plugins/mabl/skills/${folder}/${file.slice(join(skillsRoot, folder).length + 1)}`;
+    const relFile = `skills/${folder}/${file.slice(join(skillsRoot, folder).length + 1)}`;
     routableFiles.push([relFile, readFileSync(file, 'utf8')]);
   }
 
@@ -216,7 +216,7 @@ for (const folder of validSkillNames) {
   // check in THAT SAME FILE. A skill can be installed on its own, so a pointer
   // to a sibling dangles silently for anyone who has only this one. The check
   // must name the missing skill and must NOT name an install mechanism — the
-  // skill cannot know which of the five surfaces the reader installed from.
+  // skill cannot know which surface the reader installed from.
   //
   // Scoped per file, not per folder: a references/ file is loaded on its own, so
   // an agent acting from one may not have SKILL.md in context. A route stated
@@ -245,5 +245,5 @@ if (errors.length) {
 }
 
 console.log(
-  `All ${validSkillNames.length} skills in plugins/mabl/skills/ are valid: name matches folder, description within ${DESCRIPTION_LIMIT} characters, spec-only frontmatter keys, SKILL.md at its line ceiling, body within ${BODY_BYTE_LIMIT} bytes, both names for every plugin MCP entry, and a declared dependency for every sibling it routes to.`,
+  `All ${validSkillNames.length} skills in skills/ are valid: name matches folder, description within ${DESCRIPTION_LIMIT} characters, spec-only frontmatter keys, SKILL.md at its line ceiling, body within ${BODY_BYTE_LIMIT} bytes, both names for every plugin MCP entry, and a declared dependency for every sibling it routes to.`,
 );

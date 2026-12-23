@@ -1,9 +1,60 @@
 # Changelog
 
-All notable changes to the `mabl` plugin are documented here. Format follows
+All notable changes to the `mabl` plugin and to the mabl MCP server's public
+documentation are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers match
 the `version` field in `plugin.json` (kept in sync across all manifests — see
 `CLAUDE.md`).
+
+## [1.17.0] - 2026-12-22
+### Added
+- The mabl MCP server's public documentation now lives here: `GEMINI.md`,
+  `docs/TOOLS.md`, `docs/authentication.md`, and `SECURITY.md`, merged in from
+  the separate `mabl-mcp-server` repository.
+- Gemini CLI as an install surface (`gemini-extension.json` at the repo root).
+  Gemini gets the skills, the hosted `mabl` MCP server, and the `GEMINI.md`
+  tool-usage guidance.
+- CI validates the Gemini and Antigravity manifests (parity with the Claude
+  manifest, Antigravity's local servers matching `.mcp.json`, every `${VAR}`
+  declared) and checks the hosted endpoint agrees everywhere it is written.
+- CI now rejects a symlinked `skills/`, MCP config, or logo. Codex copies the
+  plugin directory without following symlinks and drops symlinked content
+  *silently* — `codex plugin add` still reports success — so a symlink would
+  ship a plugin with no skills and nothing would catch it.
+- CI now asserts `skills/` exists at the repo root, so the tree can't drift back
+  under a subdirectory and quietly strand Gemini.
+### Changed
+- The plugin is now the repo root. `skills/`, `mod/`, `.mcp.json`, `mcp.json`,
+  `assets/`, and the per-surface plugin manifests move up from `plugins/mabl/`;
+  the marketplaces point at `./`. The plugin's name and contents don't change.
+  Devin and Antigravity now install from the repo root, so a Devin or
+  Antigravity plugin installed from `plugins/mabl` needs reinstalling with the
+  commands in `README.md`.
+- The repository is renamed from `mablhq/skills` to `mablhq/mabl-for-agents`,
+  and every install command and manifest uses the new name. GitHub redirects
+  the old name, so marketplaces and clones added as `mablhq/skills` keep
+  working.
+- Antigravity's `mabl` server signs in with a workspace API key instead of
+  OAuth. Antigravity's browser sign-in for remote MCP servers does not complete
+  against the hosted server, so the plugin prompts for the key when enabled and
+  sends it as `x-api-key`.
+- `README.md` now presents one recommended install per client that delivers the
+  skills and the MCP servers together. Setting up the MCP server on its own and
+  `gh skill install` are still documented, collapsed under each client's
+  "Manual setup" section rather than presented as peer install paths.
+- The README's Codex section starts with the Codex plugin directory, and says
+  that version connects only the hosted `mabl` server, so installing from this
+  repo is still the way to get the two local Chrome servers.
+- The README states each skill's MCP requirements correctly:
+  `mabl-test-coverage-design` uses `chrome-devtools` only, and
+  `mabl-test-impact` uses the hosted `mabl` server only.
+- `gemini-extension.json` joins the manifest version lockstep, so its version
+  moves from 1.0.3 (which tracked the docs and registry listing) to the plugin's
+  version.
+### Security
+- `SECURITY.md` rewritten: its scope now covers the skills as well as the
+  hosted server, and it discloses that the plugin configures two local MCP
+  servers that run `chrome-devtools-mcp` via `npx`.
 
 ## [1.16.1] - 2026-12-21
 ### Changed
@@ -638,3 +689,25 @@ the `version` field in `plugin.json` (kept in sync across all manifests — see
 - Initial release: `mabl` skills marketplace plugin for Claude Code, with the
   `mabl-debug` and `mabl-test-authoring` skills, the hosted `mabl` MCP server,
   and the `chrome-for-mabl` MCP server.
+
+## Previously, as mabl-mcp-server (docs & registry listing)
+
+These entries come from the separate `mabl-mcp-server` repository, merged in
+under `[1.17.0]` above. Their version numbers tracked the public registry listing
+([`com.mabl/mcp`](https://registry.modelcontextprotocol.io)) and that
+repository's documentation — a different lineage from the plugin versions
+above, which is why the numbers overlap.
+
+### 1.0.3
+- Published that repository as a Gemini CLI extension
+  (`gemini-extension.json` + `GEMINI.md`).
+
+### 1.0.2
+- Added public documentation: README with connection instructions, tool
+  reference, and authentication guide.
+- Published `repository` and documentation `websiteUrl` links to the registry
+  listing.
+
+### 1.0.1
+- Initial public registry listing for the hosted mabl MCP server
+  (`https://mcp.mabl.com`).
