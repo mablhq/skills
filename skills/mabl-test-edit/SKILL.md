@@ -15,7 +15,7 @@ description: |
   the rule against converging by deleting coverage. Do accept the specifiable
   fixes it routes here: a structured step edit is instant and cannot delete
   anything.
-allowed-tools: Bash, mcp__mabl__*, mcp__plugin_mabl_mabl__*
+allowed-tools: Bash(mabl --version), Bash(mabl auth info), Bash(mabl auth login --auto), Bash(npm install -g @mablhq/mabl-cli@2.158.17), mcp__mabl__*, mcp__plugin_mabl_mabl__*
 ---
 
 # mabl test edit

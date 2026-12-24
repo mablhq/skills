@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "mabl",
   "displayName": "mabl",
-  "version": "1.17.0",
+  "version": "1.17.1",
   "description": "Independent verification for agentic development using the world's most advanced testing harness. Create, run, and debug mabl end-to-end tests directly from your coding agent.",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
