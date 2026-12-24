@@ -8,7 +8,7 @@ description: >
   form, flow, or feature broadly, not one specific scenario. This skill explores
   the feature, designs the set of tests, then authors each one in the mabl cloud.
   For a SINGLE test, use mabl-test-authoring directly.
-allowed-tools: Bash, mcp__chrome-devtools__*, mcp__plugin_mabl_chrome-devtools__*
+allowed-tools: Bash(mabl --version), Bash(mabl auth info), Bash(mabl auth login --auto), Bash(npm install -g @mablhq/mabl-cli@2.158.17), Bash(mabl agent authoring *), Bash(mabl agent debug *), Bash(mabl tests export *), Bash(jq *), mcp__chrome-devtools__*, mcp__plugin_mabl_chrome-devtools__*
 ---
 
 # mabl test coverage design

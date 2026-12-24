@@ -14,7 +14,7 @@ description: |
   a plan, or to pick up an export left unfinished. Browser tests only.
   To CREATE a mabl test use mabl-test-authoring; to debug a FAILING mabl run
   use mabl-debug.
-allowed-tools: Bash, Read, Write, Edit, mcp__mabl__get_mabl_test, mcp__plugin_mabl_mabl__get_mabl_test, mcp__mabl__get_mabl_plan, mcp__plugin_mabl_mabl__get_mabl_plan
+allowed-tools: Bash(mabl --version), Bash(mabl auth info), Bash(mabl auth login --auto), Bash(npm install -g @mablhq/mabl-cli@2.158.17), Bash(mabl tests export *), Read, Write, Edit, mcp__mabl__get_mabl_test, mcp__plugin_mabl_mabl__get_mabl_test, mcp__mabl__get_mabl_plan, mcp__plugin_mabl_mabl__get_mabl_plan
 ---
 
 # mabl to Playwright

@@ -114,6 +114,10 @@ Don't name a sibling where nothing routes there — say the thing itself instead
 
 **Routing lives in `SKILL.md`.** A `references/` file carries mechanics, not hand-offs — a reference restating a route is a second copy of a decision `SKILL.md` owns. CI checks every `.md` in the skill folder and wants the declaration in the *same file* as the mention, because a reference is loaded on its own and an agent acting from one may not have `SKILL.md` in context. A reference that trips this usually wants rewording rather than a second copy of the declaration.
 
+### Scope Bash in `allowed-tools` to the commands the skill runs
+
+`allowed-tools` pre-approves tools while the skill is active; it doesn't restrict them. A bare `Bash` therefore lets any shell command run without asking, and the Claude plugin directory refuses it. List each command instead: `Bash(mabl agent debug *)`, `Bash(jq *)`, `Bash(npm install -g @mablhq/mabl-cli@<pin>)`. A command left off still works; the user is asked first.
+
 ### Folder name = frontmatter name
 
 The frontmatter `name` in `SKILL.md` must match the folder name exactly, lowercase with hyphens. Mismatched or prefixed names (`mabl/debug`, `mabl:debug`) silently fail to load in Copilot. CI checks this.

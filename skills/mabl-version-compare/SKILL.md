@@ -15,7 +15,7 @@ description: |
   or flow id (`*-f`). Takes the entity as given; it does not search for it.
   Standalone, and built to be called by other skills. Don't use for changing a
   test (mabl-test-edit) or a FAILING run (mabl-debug).
-allowed-tools: Bash, Read, Write, mcp__mabl__list_mabl_test_versions, mcp__plugin_mabl_mabl__list_mabl_test_versions, mcp__mabl__compare_mabl_test_versions, mcp__plugin_mabl_mabl__compare_mabl_test_versions, mcp__mabl__list_mabl_flow_versions, mcp__plugin_mabl_mabl__list_mabl_flow_versions, mcp__mabl__compare_mabl_flow_versions, mcp__plugin_mabl_mabl__compare_mabl_flow_versions, mcp__mabl__get_mabl_flow_steps, mcp__plugin_mabl_mabl__get_mabl_flow_steps, mcp__mabl__get_mabl_test_steps, mcp__plugin_mabl_mabl__get_mabl_test_steps, mcp__mabl__list_mabl_tests, mcp__plugin_mabl_mabl__list_mabl_tests
+allowed-tools: Bash(mabl --version), Bash(mabl auth info), Bash(mabl auth login --auto), Bash(npm install -g @mablhq/mabl-cli@2.158.17), Bash(mabl tests compare *), Bash(mabl flows compare *), Bash(mabl tests list *), Bash(mkdir -p .mabl/compare), Edit(.mabl/**), Bash(jq *), Read, Write, mcp__mabl__list_mabl_test_versions, mcp__plugin_mabl_mabl__list_mabl_test_versions, mcp__mabl__compare_mabl_test_versions, mcp__plugin_mabl_mabl__compare_mabl_test_versions, mcp__mabl__list_mabl_flow_versions, mcp__plugin_mabl_mabl__list_mabl_flow_versions, mcp__mabl__compare_mabl_flow_versions, mcp__plugin_mabl_mabl__compare_mabl_flow_versions, mcp__mabl__get_mabl_flow_steps, mcp__plugin_mabl_mabl__get_mabl_flow_steps, mcp__mabl__get_mabl_test_steps, mcp__plugin_mabl_mabl__get_mabl_test_steps, mcp__mabl__list_mabl_tests, mcp__plugin_mabl_mabl__list_mabl_tests
 ---
 
 # mabl compare versions

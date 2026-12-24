@@ -11,7 +11,7 @@ description: |
   For broad coverage of a whole feature / page / flow with MULTIPLE tests,
   use mabl-test-coverage-design instead — it explores the feature, designs
   the suite, and calls THIS skill once per test.
-allowed-tools: Bash, Read
+allowed-tools: Bash(mabl --version), Bash(mabl auth info), Bash(mabl auth login --auto), Bash(npm install -g @mablhq/mabl-cli@2.158.17), Bash(mabl agent authoring *), Bash(mabl agent debug *), Bash(mabl tests export *), Bash(jq *), Read
 ---
 
 # mabl agent authoring

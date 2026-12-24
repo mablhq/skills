@@ -6,6 +6,16 @@ documentation are documented here. Format follows
 the `version` field in `plugin.json` (kept in sync across all manifests — see
 `CLAUDE.md`).
 
+## [1.17.1] - 2026-12-23
+### Changed
+- Seven skills no longer pre-approve every shell command. `mabl-debug`,
+  `mabl-playwright-export`, `mabl-test-authoring`, `mabl-test-coverage-design`,
+  `mabl-test-edit`, and `mabl-version-compare` pre-approve only the `mabl`
+  commands they run, the pinned CLI install, and (where a recipe uses it) `jq`.
+  `mabl-version-compare` can also write its saved diffs under `.mabl/`.
+  `mabl-init` runs no shell commands, so it pre-approves none. Any other
+  command, such as `npx playwright test`, now asks first.
+
 ## [1.17.0] - 2026-12-22
 ### Added
 - The mabl MCP server's public documentation now lives here: `GEMINI.md`,

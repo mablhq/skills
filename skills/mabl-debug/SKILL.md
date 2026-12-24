@@ -13,7 +13,7 @@ description: |
   Don't use for creating a test (mabl-test-authoring), changing a test that
   isn't failing (mabl-test-edit), or choosing which tests a code change needs
   (mabl-test-impact).
-allowed-tools: Bash, mcp__mabl__*, mcp__plugin_mabl_mabl__*, mcp__chrome-for-mabl__*, mcp__plugin_mabl_chrome-for-mabl__*
+allowed-tools: Bash(mabl --version), Bash(mabl auth info), Bash(mabl auth login --auto), Bash(npm install -g @mablhq/mabl-cli@2.158.17), Bash(mabl agent debug *), Bash(jq *), mcp__mabl__*, mcp__plugin_mabl_mabl__*, mcp__chrome-for-mabl__*, mcp__plugin_mabl_chrome-for-mabl__*
 ---
 
 # mabl agent debug
